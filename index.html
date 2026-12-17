@@ -972,8 +972,8 @@
       <button class="probClose" id="probClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="probStats">
-      <div class="probStat"><span>单张权重</span><b id="probSingle">0.01%–50%</b></div>
-      <div class="probStat"><span>5 连出现</span><b id="probFive">0.002%–10.3%</b></div>
+      <div class="probStat"><span>单张权重</span><b id="probSingle">0.1%–50%</b></div>
+      <div class="probStat"><span>5 连出现</span><b id="probFive">0.02%–9.9%</b></div>
     </div>
     <button class="pityToggle" id="pityToggle" type="button" aria-expanded="true" aria-controls="pityList">
       <span class="pityToggleTitle">保底进度</span>
@@ -1023,12 +1023,11 @@
     </div>
     <div class="welfareTask">
       <div class="taskTitle">B 站投票助力</div>
-      <div class="taskText">打开活动页登录 B 站，给「火羽」投票，再回来领取 40 抽。</div>
-      <a class="voteLink" id="voteLink" href="https://live.bilibili.com/activity/live-activity-full/full-next/index.html?is_live_full_webview=1&amp;app_name=bls_winter_2026&amp;share_source=copy&amp;share_medium=android&amp;bbid=C8147EEA-B1C7-6113-6894-DDD4D42D856B25605infoc&amp;ts=1797422524177#/star0526" target="_blank" rel="noopener noreferrer">前往 B 站为火羽投票 ↗</a>
-      <button class="voteClaim" id="voteClaim" type="button">我已投票 · 领取 40 抽</button>
-      <div class="taskStatus" id="voteStatus">未领取</div>
+      <div class="taskText">每天点击打开活动页，为「火羽」投票，即可自动获得 40 抽；每天可领取一次。</div>
+      <a class="voteLink" id="voteLink" href="https://live.bilibili.com/activity/live-activity-full/full-next/index.html?is_live_full_webview=1&amp;app_name=bls_winter_2026&amp;share_source=copy&amp;share_medium=android&amp;bbid=C8147EEA-B1C7-6113-6894-DDD4D42D856B25605infoc&amp;ts=1797422524177#/star0526" target="_blank" rel="noopener noreferrer">前往 B 站为火羽投票 · 今日 40 抽 ↗</a>
+      <div class="taskStatus" id="voteStatus">今日未领取 · 点击上方按钮即可领取 40 抽</div>
     </div>
-    <div class="welfareNote">抽数保存在本机浏览器；本页面无法读取 B 站登录或投票状态，完成投票后请手动点击领取。</div>
+    <div class="welfareNote">抽数保存在本机浏览器；本页面无法读取 B 站登录或投票状态，每天首次点击上方投票按钮会自动发放 40 抽。</div>
   </section>
   <section class="galleryPanel" id="galleryPanel" aria-hidden="true" aria-label="全部卡牌">
     <div class="probHead">
@@ -1402,17 +1401,17 @@
     { name:'瀑流', rarity:'rare', weight:20 },
     { name:'遗迹', rarity:'rare', weight:20 },
     { name:'灯火应援', rarity:'rare', weight:20 },
-    { name:'花间品茶', rarity:'epic', weight:1 },
-    { name:'古寺祈愿', rarity:'epic', weight:1 },
-    { name:'山茶午睡', rarity:'epic', weight:1 },
-    { name:'山茶夜祭', rarity:'legendary', weight:0.1 },
-    { name:'被炉橘子', rarity:'epic', weight:1 },
-    { name:'街角甜筒', rarity:'epic', weight:1 },
-    { name:'便利热饮', rarity:'epic', weight:1 },
-    { name:'山茶夜祭 3D版', rarity:'legendary', weight:0.01, threeD:true },
-    { name:'寺院素斋', rarity:'epic', weight:1 },
-    { name:'静心抄经', rarity:'epic', weight:1 },
-    { name:'庭院扫叶', rarity:'epic', weight:1 },
+    { name:'花间品茶', rarity:'epic', weight:10 },
+    { name:'古寺祈愿', rarity:'epic', weight:10 },
+    { name:'山茶午睡', rarity:'epic', weight:10 },
+    { name:'山茶夜祭', rarity:'legendary', weight:1 },
+    { name:'被炉橘子', rarity:'epic', weight:10 },
+    { name:'街角甜筒', rarity:'epic', weight:10 },
+    { name:'便利热饮', rarity:'epic', weight:10 },
+    { name:'山茶夜祭 3D版', rarity:'legendary', weight:0.1, threeD:true },
+    { name:'寺院素斋', rarity:'epic', weight:10 },
+    { name:'静心抄经', rarity:'epic', weight:10 },
+    { name:'庭院扫叶', rarity:'epic', weight:10 },
     { name:'雪日捧雪', rarity:'epic', weight:10, limited:true },
     { name:'雪夜凝望', rarity:'epic', weight:10, limited:true },
     { name:'飞雪相邀', rarity:'epic', weight:10, limited:true },
@@ -1666,9 +1665,9 @@
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  let playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:2 };
+  let playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:3 };
   function loadPlayerState(){
-    playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:2 };
+    playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:3 };
     try {
       const raw = localStorage.getItem(PLAYER_STATE_KEY);
       if (raw){
@@ -1676,8 +1675,10 @@
         if (s && typeof s === 'object'){
           playerState.date = typeof s.date === 'string' ? s.date : '';
           playerState.tickets = Math.max(0, Math.floor(Number(s.tickets) || 0));
-          playerState.voteOpened = !!s.voteOpened;
-          playerState.voteClaimed = !!s.voteClaimed;
+          const oldVote = !s.v || Number(s.v) < 3;
+          playerState.voteOpened = oldVote ? false : !!s.voteOpened;
+          playerState.voteClaimed = oldVote ? false : !!s.voteClaimed;
+          playerState.v = 3;
           if (s.bag && typeof s.bag === 'object' && !Array.isArray(s.bag)){
             Object.keys(s.bag).forEach(k => {
               const idx = Number(k);
@@ -1693,7 +1694,7 @@
             delete playerState.bag[57];
           }
           playerState.glossUnlocked = !!s.glossUnlocked || Object.keys(playerState.bag).some(k => { const m = CARD_META[Number(k)]; return !!(m && m.threeD && playerState.bag[k] > 0); });
-          if (legacy) savePlayerState();
+          if (legacy || oldVote) savePlayerState();
         }
       }
     } catch(e){}
@@ -1706,6 +1707,8 @@
     const t = todayKey();
     if (playerState.date === t) return false;
     playerState.date = t;
+    playerState.voteOpened = false;
+    playerState.voteClaimed = false;
     playerState.tickets += DAILY_LOGIN_REWARD;
     savePlayerState();
     return true;
@@ -1854,11 +1857,11 @@
     if (voteClaim){
       voteClaim.disabled = playerState.voteClaimed;
       voteClaim.classList.toggle('done', playerState.voteClaimed);
-      voteClaim.textContent = playerState.voteClaimed ? '已领取 ✓' : '我已投票 · 领取 40 抽';
+      voteClaim.hidden = true;
     }
     if (voteStatus){
-      voteStatus.textContent = playerState.voteClaimed ? '已领取 40 抽'
-        : (playerState.voteOpened ? '已打开投票页 · 完成投票后点上方领取' : '未领取（先打开上方投票页）');
+      voteStatus.textContent = playerState.voteClaimed ? '今日已领取 40 抽 · 明天再来'
+        : '今日未领取 · 点击上方按钮跳转投票页即可领取 40 抽';
       voteStatus.classList.toggle('done', playerState.voteClaimed);
     }
     if (opened && resetEl) resetEl.textContent = canDrawPack() ? '再来一次' : '抽数不足 · 领取抽数';
@@ -2982,23 +2985,30 @@
   galleryClose.addEventListener('click', e => { e.stopPropagation(); setGallery(false); });
   voteLink.addEventListener('click', e => {
     if (DESIGNER_EDITION){ e.preventDefault(); return; }
-    if (!playerState.voteOpened){
-      playerState.voteOpened = true;
-      savePlayerState();
+    ensureDailyLogin();
+    if (playerState.voteClaimed){
+      showToast('今天 40 抽已经领取，明天再来');
       updateTicketUI();
+      return;
     }
-    /* 不在这里立刻退历史：部分手机浏览器会因此打断新页面/链接的打开 */
-  });
-  voteClaim.addEventListener('click', e => {
-    e.stopPropagation();
-    if (DESIGNER_EDITION) return;
-    if (playerState.voteClaimed){ showToast('40 抽已经领取过了'); return; }
-    if (!playerState.voteOpened){ showToast('请先打开上方投票页完成投票'); return; }
+    playerState.voteOpened = true;
     playerState.voteClaimed = true;
     playerState.tickets += VOTE_REWARD;
     savePlayerState();
     updateTicketUI();
-    showToast('投票奖励到账：+40 抽');
+    render();
+    showToast('每日投票奖励到账：+40 抽');
+    /* 不在这里立刻退历史：部分手机浏览器会因此打断新页面/链接的打开 */
+  });
+  if (voteClaim) voteClaim.addEventListener('click', e => {
+    e.stopPropagation();
+    if (DESIGNER_EDITION || playerState.voteClaimed) return;
+    if (!playerState.voteOpened) return;
+    playerState.voteClaimed = true;
+    playerState.tickets += VOTE_REWARD;
+    savePlayerState();
+    updateTicketUI();
+    showToast('每日投票奖励到账：+40 抽');
   });
   window.addEventListener('storage', e => {
     if (e.key !== PLAYER_STATE_KEY) return;
