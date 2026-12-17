@@ -1003,7 +1003,7 @@
       <button class="packRefresh packUrlBtn" id="packUrlBtn" type="button">设置清单</button>
       <button class="packRefresh" id="packRefresh" type="button">联网更新</button>
     </div>
-    <div class="packModeNote" id="packModeNote" hidden>限定卡包：只产出基础普通、基础稀有与新限定史诗；史诗保底共享，传说与 3D 版保底只在普通卡包触发。</div>
+    <div class="packModeNote" id="packModeNote" hidden>限定卡包：基础普通、基础稀有、33 张限定史诗与 2 张限定传说；史诗 / 传说 / 3D 保底与普通卡包共享，3D 保底会从当前卡包可出的 3D 卡中选择。</div>
     <div class="probGrid" id="probGrid"></div>
     <div class="probFoot">卡片数字为单张权重 · 点击卡牌查看大图 · 5 连为实际概率</div>
   </section>
@@ -1039,7 +1039,7 @@
       <button class="probClose" id="galleryClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="galleryGrid" id="galleryGrid"></div>
-    <div class="probFoot">点击卡牌可查看大图与下载原图 · 山茶夜祭 3D版支持裸眼 3D / 反光 3D</div>
+    <div class="probFoot">点击卡牌可查看大图与下载原图 · 3D 版卡牌支持裸眼 3D / 反光 3D</div>
   </section>
   <section class="galleryPanel bagPanel" id="bagPanel" aria-hidden="true" aria-label="卡牌背包">
     <div class="probHead">
@@ -1055,7 +1055,7 @@
     </div>
     <div class="galleryGrid" id="bagGrid"></div>
     <div class="bagEmpty" id="bagEmpty">还没有抽到卡牌<br>先去撕一包吧</div>
-    <div class="probFoot" id="bagFoot">普通卡可重复获得 · 10 张普通卡可换 1 抽 · 山茶夜祭 3D 版自动解锁反光 3D</div>
+    <div class="probFoot" id="bagFoot">普通卡可重复获得 · 10 张普通卡可换 1 抽 · 抽到任意 3D 版卡牌自动解锁反光 3D</div>
   </section>
 
 
@@ -1068,8 +1068,8 @@
 <div class="stage3d" id="stage3d" aria-hidden="true">
   <button class="stage3dClose" id="stage3dClose" type="button" aria-label="关闭裸眼3D">×</button>
   <div class="stage3dHead">
-    <div class="stage3dKicker">FIRE FEATHER · 传说 · 3D版</div>
-    <div class="stage3dTitle">山茶夜祭 3D版 <em>裸眼 3D</em></div>
+    <div class="stage3dKicker" id="stage3dKicker">FIRE FEATHER · 传说 · 3D版</div>
+    <div class="stage3dTitle" id="stage3dTitle">山茶夜祭 3D版 <em>裸眼 3D</em></div>
   </div>
   <div class="stage3dCard" id="stage3dCard" role="img" aria-label="山茶夜祭 3D版 裸眼3D，移动指针改变视角">
     <img class="stage3dFallback" id="stage3dFallback" alt="山茶夜祭 3D版" draggable="false">
@@ -1077,7 +1077,7 @@
     <div class="stage3dSheen" id="stage3dSheen"></div>
   </div>
   <div class="stage3dFoot">
-    <div class="stage3dHint" id="stage3dHint"><b>移动鼠标 / 拖动屏幕</b>，看花影与衣袂的景深</div>
+    <div class="stage3dHint" id="stage3dHint"><b>移动鼠标 / 拖动屏幕</b>，看人物与背景的景深</div>
     <div class="stage3dTools">
       <button class="stage3dMode" id="stage3dMode" type="button" aria-pressed="false">✦ 反光版</button>
       <button class="stage3dDownload" id="stage3dDownload" type="button">下载 3D 版</button>
@@ -1427,7 +1427,7 @@
     { name:'街角下午茶', rarity:'epic', weight:10, limited:true },
     { name:'桥上追迹', rarity:'epic', weight:10, limited:true },
     { name:'圣堂祈愿', rarity:'epic', weight:10, limited:true },
-    { name:'天使凝望', rarity:'epic', weight:10, limited:true },
+    { name:'天使凝望', rarity:'legendary', weight:5, limited:true, threeD:true },
     { name:'圣光天使', rarity:'epic', weight:10, limited:true },
     { name:'战场天使', rarity:'epic', weight:10, limited:true },
     { name:'雪中花影', rarity:'epic', weight:10, limited:true },
@@ -1437,7 +1437,7 @@
     { name:'站台扫雪', rarity:'epic', weight:10, limited:true },
     { name:'雪轨归人', rarity:'epic', weight:10, limited:true },
     { name:'雪国回眸', rarity:'epic', weight:10, limited:true },
-    { name:'放大镜下的真相', rarity:'epic', weight:10, limited:true },
+    { name:'放大镜下的真相', rarity:'legendary', weight:5, limited:true, threeD:true },
     { name:'海风烤鱼', rarity:'epic', weight:10, limited:true },
     { name:'船上海钓', rarity:'epic', weight:10, limited:true },
     { name:'今日渔获', rarity:'epic', weight:10, limited:true },
@@ -1485,35 +1485,50 @@
     return DEFAULT_PACK_URL;
   })();
   const THREE_D_IDX = CARD_META.findIndex(c => c.threeD === true);
-  /* 山茶夜祭裸眼3D：展示图与深度图内嵌，file:// 直接打开也能使用 WebGL 纹理 */
-  let CARD58_3D_SRC = '';
-  let CARD58_DEPTH_SRC = '';
-  let CARD58_3D_DATA_URL = 'assets/3d/card58_data.js';
-  let CARD58_3D_LOADING = null;
-  function ensure3DAssets(){
-    if (CARD58_3D_SRC && CARD58_DEPTH_SRC) return Promise.resolve();
-    if (CARD58_3D_LOADING) return CARD58_3D_LOADING;
-    if (!CARD58_3D_DATA_URL) return Promise.reject(new Error('3D 资源不可用'));
-    CARD58_3D_LOADING = new Promise(function(resolve, reject){
-      const sc = document.createElement('script');
-      function fail(){
-        CARD58_3D_LOADING = null;
-        try{ sc.remove(); }catch(_){}
-        reject(new Error('3D 资源加载失败'));
-      }
-      sc.src = CARD58_3D_DATA_URL;
-      sc.onload = function(){
-        const d = window.FEATHER_3D_DATA;
-        if (!d || !d.src || !d.depth){ fail(); return; }
-        CARD58_3D_SRC = d.src;
-        CARD58_DEPTH_SRC = d.depth;
-        try{ sc.remove(); }catch(_){}
-        resolve();
-      };
-      sc.onerror = fail;
-      document.head.appendChild(sc);
+  /* 3D 资源按卡牌索引惰性加载，避免启动时解析和占用内存 */
+  const THREE_D_ASSET_URLS = {
+    61: 'assets/3d/card58_data.js',
+    79: 'assets/3d/card80_data.js',
+    89: 'assets/3d/card90_data.js'
+  };
+  const THREE_D_CACHE = {};
+  const THREE_D_EMBED = {};
+  const THREE_D_LOADING = {};
+  let threeDLoadChain = Promise.resolve();
+  function ensure3DAssets(idx){
+    if (idx === undefined || idx === null) idx = THREE_D_IDX;
+    idx = Number(idx);
+    if (THREE_D_EMBED[idx]){
+      THREE_D_CACHE[idx] = THREE_D_EMBED[idx];
+      try{ window.FEATHER_3D_DATA = THREE_D_CACHE[idx]; }catch(_){}
+      return Promise.resolve(THREE_D_CACHE[idx]);
+    }
+    if (THREE_D_CACHE[idx]) return Promise.resolve(THREE_D_CACHE[idx]);
+    if (THREE_D_LOADING[idx]) return THREE_D_LOADING[idx];
+    const url = THREE_D_ASSET_URLS[idx];
+    if (!url) return Promise.reject(new Error('3D 资源不可用'));
+    const p = threeDLoadChain.then(function(){
+      if (THREE_D_CACHE[idx]) return THREE_D_CACHE[idx];
+      return new Promise(function(resolve, reject){
+        const sc = document.createElement('script');
+        function fail(){ try{ sc.remove(); }catch(_){} reject(new Error('3D 资源加载失败')); }
+        sc.src = /^data:/i.test(url) ? url : (url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now());
+        sc.async = false;
+        sc.onload = function(){
+          const d = window.FEATHER_3D_DATA;
+          if (!d || !d.src || !d.depth){ fail(); return; }
+          THREE_D_CACHE[idx] = { src: d.src, depth: d.depth };
+          try{ sc.remove(); }catch(_){}
+          resolve(THREE_D_CACHE[idx]);
+        };
+        sc.onerror = fail;
+        document.head.appendChild(sc);
+      });
     });
-    return CARD58_3D_LOADING;
+    THREE_D_LOADING[idx] = p;
+    threeDLoadChain = p.catch(function(){});
+    p.then(function(){ delete THREE_D_LOADING[idx]; }, function(){ delete THREE_D_LOADING[idx]; });
+    return p;
   }
   const RARITY_LABEL = { common:'普通', rare:'稀有', epic:'史诗', legendary:'传说' };
   const RARITY_RANK = { common:0, rare:1, epic:2, legendary:3 };
@@ -1677,7 +1692,7 @@
             playerState.bag[THREE_D_IDX] = (playerState.bag[THREE_D_IDX] || 0) + playerState.bag[57];
             delete playerState.bag[57];
           }
-          playerState.glossUnlocked = !!s.glossUnlocked || !!playerState.bag[THREE_D_IDX];
+          playerState.glossUnlocked = !!s.glossUnlocked || Object.keys(playerState.bag).some(k => { const m = CARD_META[Number(k)]; return !!(m && m.threeD && playerState.bag[k] > 0); });
           if (legacy) savePlayerState();
         }
       }
@@ -1754,7 +1769,7 @@
       const i = Number(v);
       if (!Number.isInteger(i) || i < 0 || i >= CARD_META.length) return;
       playerState.bag[i] = (playerState.bag[i] || 0) + 1;
-      if (i === THREE_D_IDX){ playerState.glossUnlocked = true; gotLegend = true; }
+      if (CARD_META[i] && CARD_META[i].threeD){ playerState.glossUnlocked = true; gotLegend = true; }
     });
     savePlayerState();
     updateBagUI();
@@ -1782,7 +1797,7 @@
         item.setAttribute('role', 'button');
         item.setAttribute('aria-label', meta.name + '，拥有 ' + n + ' 张，点击放大查看');
         item.title = meta.name + ' · ' + RARITY_LABEL[meta.rarity] + ' · 拥有 ' + n + ' 张'
-          + (i === THREE_D_IDX ? ' · 3D版已自动解锁反光版' : '') + ' · 点击放大查看';
+          + (CARD_META[i] && CARD_META[i].threeD ? ' · 3D版已自动解锁反光版' : '') + ' · 点击放大查看';
         item.addEventListener('click', () => openCardModal(i));
         item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openCardModal(i); } });
         const thumb = document.createElement('span');
@@ -1798,7 +1813,7 @@
         const nm = document.createElement('em');
         nm.textContent = meta.name;
         item.append(thumb, bEl, nm);
-        if (i === THREE_D_IDX){
+        if (CARD_META[i] && CARD_META[i].threeD){
           const tag = document.createElement('i');
           tag.className = 'bagTag';
           tag.textContent = '3D · 反光已解锁';
@@ -2297,8 +2312,18 @@
       let at = -1;
       let hitEpicPity = false, hitLegendPity = false, hitThreeDPity = false;
       if (cThreeDPity >= THREE_D_PITY_LIMIT - 1){
-        const idx3d = pool.findIndex(c => c.idx === THREE_D_IDX);
-        if (idx3d >= 0){ at = idx3d; hitThreeDPity = true; }
+        const threes = [];
+        pool.forEach((c, i) => { if (c.meta.threeD) threes.push(i); });
+        if (threes.length){
+          const tw = threes.reduce((sum, i) => sum + pool[i].meta.weight, 0);
+          let tr = Math.random() * tw;
+          at = threes[threes.length - 1];
+          for (const ti of threes){
+            tr -= pool[ti].meta.weight;
+            if (tr < 0){ at = ti; break; }
+          }
+          hitThreeDPity = true;
+        }
       }
       if (at < 0 && cLegendPity >= LEGEND_PITY_LIMIT - 1){
         const legends = [];
@@ -2426,7 +2451,7 @@
       if (galleryPanel && galleryPanel.classList.contains('on')) setGallery(false);
       if (bagPanel && bagPanel.classList.contains('on')) setBag(false);
       openCardModal(one.idx, { pack: activePack });
-      if (gotLegend3D) setTimeout(() => showToast('获得 3D 版「山茶夜祭」· 已自动解锁反光 3D'), 420);
+      if (gotLegend3D) setTimeout(() => showToast('获得 3D 版卡牌 · 已自动解锁反光 3D'), 420);
     } finally {
       singleDrawLock = false;
     }
@@ -2821,7 +2846,7 @@
     /* 包体轻微下沉定住 */
     packEl.style.transform = 'rotateX(3deg) rotateY(-6deg) translateY(4px)';
     packEl.style.transition = 'transform .6s cubic-bezier(.2,.8,.3,1)';
-    if (gotLegend3D) setTimeout(() => showToast('获得 3D 版「山茶夜祭」· 已自动解锁反光 3D'), 700);
+    if (gotLegend3D) setTimeout(() => showToast('获得 3D 版卡牌 · 已自动解锁反光 3D'), 700);
   }
 
   function reset(){
@@ -3081,7 +3106,7 @@
     e.stopPropagation();
     const meta = CARD_META[modalIdx];
     if (!meta) return;
-    if (modalIdx === THREE_D_IDX){
+    if (meta.threeD){
       download3DStandalone();
       flashDownload(cardDownload, '已开始下载', cardDownloadLabel);
       return;
@@ -3120,8 +3145,10 @@
   const stage3dDownload = document.getElementById('stage3dDownload');
   const stage3dMode = document.getElementById('stage3dMode');
   const stage3dHint = document.getElementById('stage3dHint');
+  const stage3dKicker = document.getElementById('stage3dKicker');
+  const stage3dTitle = document.getElementById('stage3dTitle');
   const card3dGlossBtn = document.getElementById('card3dGlossBtn');
-  let stage3dOpen = false, stage3dRAF = 0, gloss3d = false, last3dTrigger = null;
+  let stage3dOpen = false, stage3dRAF = 0, gloss3d = false, last3dTrigger = null, current3DIdx = THREE_D_IDX;
   let stage3dPreviewOnly = false, stage3dGlossLocked = false;
   let gl3d = null, glProgram = null, glImgTex = null, glDepthTex = null, glTiltLoc = null, glGlossLoc = null, glTimeLoc = null;
   let glCanvasReady = false, glTexturesLoaded = false;
@@ -3132,7 +3159,7 @@
   function resize3D(){
     const rect = stage3dCard.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, document.documentElement.classList.contains('compact') ? 1.4 : 2);
     const w = Math.max(2, Math.round(rect.width * dpr));
     const h = Math.max(2, Math.round(rect.height * dpr));
     if (stage3dCanvas.width !== w || stage3dCanvas.height !== h){
@@ -3141,105 +3168,107 @@
     }
   }
 
-  function setupGL3D(){
-    if (glCanvasReady) return !!gl3d;
-    glCanvasReady = true;
-    try{
-      gl3d = stage3dCanvas.getContext('webgl', { alpha:false, antialias:true, depth:false, stencil:false, preserveDrawingBuffer:true })
-        || stage3dCanvas.getContext('experimental-webgl');
-    }catch(_){ gl3d = null; }
-    if (!gl3d){ stage3d.classList.add('nogl'); return false; }
-    const vs = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }';
-    const fs = 'precision mediump float; varying vec2 vUv; uniform sampler2D uImg; uniform sampler2D uDepth; uniform vec2 uTilt; uniform float uGloss; uniform float uTime;' +
-      'void main(){' +
-      '  vec2 uv = (vUv - 0.5) / 1.06 + 0.5;' +
-      '  float d = texture2D(uDepth, uv).r;' +
-      '  vec2 p = uv - uTilt * vec2(0.036, 0.02025) * (d - 0.5);' +
-      '  vec3 col = texture2D(uImg, clamp(p, 0.0, 1.0)).rgb;' +
-      '  col = (col - 0.5) * 1.045 + 0.5;' +
-      '  col += vec3(0.018, 0.008, 0.0) * (1.0 - uv.y);' +
-      '  if (uGloss > 0.001){' +
-      '    vec2 ep = vec2(0.008, 0.011);' +
-      '    float dx = texture2D(uDepth, clamp(p + vec2(ep.x, 0.0), 0.0, 1.0)).r - texture2D(uDepth, clamp(p - vec2(ep.x, 0.0), 0.0, 1.0)).r;' +
-      '    float dy = texture2D(uDepth, clamp(p + vec2(0.0, ep.y), 0.0, 1.0)).r - texture2D(uDepth, clamp(p - vec2(0.0, ep.y), 0.0, 1.0)).r;' +
-      '    vec3 n = normalize(vec3(-dx * 9.0, -dy * 9.0, 1.0));' +
-      '    vec3 l = normalize(vec3(uTilt.x * 1.35 + 0.18, -uTilt.y * 1.1 + 0.30, 1.15));' +
-      '    float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 78.0);' +
-      '    vec2 q;' +
-      '    q = (p - vec2(0.795, 0.135)) / vec2(0.105, 0.080); float k1 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.320, 0.195)) / vec2(0.085, 0.075); float k2 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.560, 0.425)) / vec2(0.090, 0.085); float k3 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.085, 0.890)) / vec2(0.105, 0.100); float k4 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.700, 0.085)) / vec2(0.095, 0.070); float k5 = exp(-dot(q, q));' +
-      '    float hot = clamp(k1 + k2 * 0.85 + k3 * 0.80 + k4 * 0.75 + k5 * 0.35, 0.0, 1.0);' +
-      '    float band = p.x * 0.8 + p.y * 0.6;' +
-      '    float sweep = 0.50 + uTilt.x * 0.25 - uTilt.y * 0.09 + sin(uTime * 0.65) * 0.028;' +
-      '    float ts = (band - sweep) / 0.050; float strip = exp(-ts * ts);' +
-      '    float tt = (band - sweep + 0.060) / 0.014; float thin = exp(-tt * tt);' +
-      '    vec3 spectrum = 0.5 + 0.5 * cos(6.2831853 * (vec3(0.0, 0.33, 0.67) + d * 1.25 + band * 0.9 + uTilt.x * 0.35 + uTilt.y * 0.2));' +
-      '    float glint = hot * (0.16 + strip * 0.84);' +
-      '    col += uGloss * (spectrum * glint * 0.125 + vec3(1.0, 0.93, 0.78) * (spec * hot * 0.36 + strip * hot * 0.17 + thin * hot * 0.06));' +
-      '    col = clamp(col, 0.0, 1.0);' +
-      '  }' +
-      '  gl_FragColor = vec4(col, 1.0);' +
-      '}';
-    try{
-      const sh = (type, src) => {
-        const s = gl3d.createShader(type); gl3d.shaderSource(s, src); gl3d.compileShader(s);
-        if (!gl3d.getShaderParameter(s, gl3d.COMPILE_STATUS)) throw new Error(gl3d.getShaderInfoLog(s) || 'shader');
-        return s;
-      };
-      glProgram = gl3d.createProgram();
-      gl3d.attachShader(glProgram, sh(gl3d.VERTEX_SHADER, vs));
-      gl3d.attachShader(glProgram, sh(gl3d.FRAGMENT_SHADER, fs));
-      gl3d.linkProgram(glProgram);
-      if (!gl3d.getProgramParameter(glProgram, gl3d.LINK_STATUS)) throw new Error('link');
-      gl3d.useProgram(glProgram);
-      const buf = gl3d.createBuffer();
-      gl3d.bindBuffer(gl3d.ARRAY_BUFFER, buf);
-      gl3d.bufferData(gl3d.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl3d.STATIC_DRAW);
-      const aPos = gl3d.getAttribLocation(glProgram, 'aPos');
-      gl3d.enableVertexAttribArray(aPos);
-      gl3d.vertexAttribPointer(aPos, 2, gl3d.FLOAT, false, 0, 0);
-      gl3d.uniform1i(gl3d.getUniformLocation(glProgram, 'uImg'), 0);
-      gl3d.uniform1i(gl3d.getUniformLocation(glProgram, 'uDepth'), 1);
-      glTiltLoc = gl3d.getUniformLocation(glProgram, 'uTilt');
-      glGlossLoc = gl3d.getUniformLocation(glProgram, 'uGloss');
-      glTimeLoc = gl3d.getUniformLocation(glProgram, 'uTime');
-      glImgTex = gl3d.createTexture();
-      glDepthTex = gl3d.createTexture();
-      let loaded = 0;
-      const upload = (tex, unit, im) => {
-        gl3d.activeTexture(gl3d.TEXTURE0 + unit);
-        gl3d.bindTexture(gl3d.TEXTURE_2D, tex);
-        gl3d.pixelStorei(gl3d.UNPACK_FLIP_Y_WEBGL, true);
-        gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_WRAP_S, gl3d.CLAMP_TO_EDGE);
-        gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_WRAP_T, gl3d.CLAMP_TO_EDGE);
-        gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_MIN_FILTER, gl3d.LINEAR);
-        gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_MAG_FILTER, gl3d.LINEAR);
-        gl3d.texImage2D(gl3d.TEXTURE_2D, 0, gl3d.RGBA, gl3d.RGBA, gl3d.UNSIGNED_BYTE, im);
-      };
-      const done = () => {
-        if (++loaded === 2){
-          glTexturesLoaded = true;
-          stage3d.classList.add('glready');
-          if (stage3dOpen) resize3D();
-        }
-      };
-      const im = new Image();
-      im.onload = () => { upload(glImgTex, 0, im); done(); };
-      im.onerror = () => { stage3d.classList.add('nogl'); };
-      im.src = CARD58_3D_SRC;
-      const dep = new Image();
-      dep.onload = () => { upload(glDepthTex, 1, dep); done(); };
-      dep.onerror = () => { stage3d.classList.add('nogl'); };
-      dep.src = CARD58_DEPTH_SRC;
-      return true;
-    }catch(err){
-      gl3d = null; stage3d.classList.add('nogl'); return false;
+  let glTextureToken = 0;
+  function setupGL3D(data){
+    if (!data || !data.src || !data.depth) return false;
+    if (!glCanvasReady){
+      glCanvasReady = true;
+      try{
+        gl3d = stage3dCanvas.getContext('webgl', { alpha:false, antialias:true, depth:false, stencil:false, preserveDrawingBuffer:true })
+          || stage3dCanvas.getContext('experimental-webgl');
+      }catch(_){ gl3d = null; }
+      if (!gl3d){ stage3d.classList.add('nogl'); return false; }
+      const vs = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }';
+      const fs = 'precision mediump float; varying vec2 vUv; uniform sampler2D uImg; uniform sampler2D uDepth; uniform vec2 uTilt; uniform float uGloss; uniform float uTime;' +
+        'void main(){' +
+        '  vec2 uv = (vUv - 0.5) / 1.06 + 0.5;' +
+        '  float d = texture2D(uDepth, uv).r;' +
+        '  vec2 p = uv - uTilt * vec2(0.020, 0.011) * (d - 0.56);' +
+        '  vec3 col = texture2D(uImg, clamp(p, 0.0, 1.0)).rgb;' +
+        '  col = (col - 0.5) * 1.045 + 0.5;' +
+        '  col += vec3(0.018, 0.008, 0.0) * (1.0 - uv.y);' +
+        '  if (uGloss > 0.001){' +
+        '    vec2 ep = vec2(0.008, 0.011);' +
+        '    float dx = texture2D(uDepth, clamp(p + vec2(ep.x, 0.0), 0.0, 1.0)).r - texture2D(uDepth, clamp(p - vec2(ep.x, 0.0), 0.0, 1.0)).r;' +
+        '    float dy = texture2D(uDepth, clamp(p + vec2(0.0, ep.y), 0.0, 1.0)).r - texture2D(uDepth, clamp(p - vec2(0.0, ep.y), 0.0, 1.0)).r;' +
+        '    vec3 n = normalize(vec3(-dx * 9.0, -dy * 9.0, 1.0));' +
+        '    vec3 l = normalize(vec3(uTilt.x * 1.35 + 0.18, -uTilt.y * 1.1 + 0.30, 1.15));' +
+        '    float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 78.0);' +
+        '    float hotMap = texture2D(uDepth, p).g;' +
+        '    float hot = clamp(hotMap * 1.35 + spec * 0.30, 0.0, 1.0);' +
+        '    float band = p.x * 0.8 + p.y * 0.6;' +
+        '    float sweep = 0.50 + uTilt.x * 0.25 - uTilt.y * 0.09 + sin(uTime * 0.65) * 0.028;' +
+        '    float ts = (band - sweep) / 0.050; float strip = exp(-ts * ts);' +
+        '    float tt = (band - sweep + 0.060) / 0.014; float thin = exp(-tt * tt);' +
+        '    vec3 spectrum = 0.5 + 0.5 * cos(6.2831853 * (vec3(0.0, 0.33, 0.67) + d * 1.25 + band * 0.9 + uTilt.x * 0.35 + uTilt.y * 0.2));' +
+        '    float glint = hot * (0.16 + strip * 0.84);' +
+        '    col += uGloss * (spectrum * glint * 0.125 + vec3(1.0, 0.93, 0.78) * (spec * hot * 0.36 + strip * hot * 0.17 + thin * hot * 0.06));' +
+        '    col = clamp(col, 0.0, 1.0);' +
+        '  }' +
+        '  gl_FragColor = vec4(col, 1.0);' +
+        '}';
+      try{
+        const sh = (type, src) => {
+          const shader = gl3d.createShader(type); gl3d.shaderSource(shader, src); gl3d.compileShader(shader);
+          if (!gl3d.getShaderParameter(shader, gl3d.COMPILE_STATUS)) throw new Error(gl3d.getShaderInfoLog(shader) || 'shader');
+          return shader;
+        };
+        glProgram = gl3d.createProgram();
+        gl3d.attachShader(glProgram, sh(gl3d.VERTEX_SHADER, vs));
+        gl3d.attachShader(glProgram, sh(gl3d.FRAGMENT_SHADER, fs));
+        gl3d.linkProgram(glProgram);
+        if (!gl3d.getProgramParameter(glProgram, gl3d.LINK_STATUS)) throw new Error('link');
+        gl3d.useProgram(glProgram);
+        const buf = gl3d.createBuffer();
+        gl3d.bindBuffer(gl3d.ARRAY_BUFFER, buf);
+        gl3d.bufferData(gl3d.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl3d.STATIC_DRAW);
+        const aPos = gl3d.getAttribLocation(glProgram, 'aPos');
+        gl3d.enableVertexAttribArray(aPos);
+        gl3d.vertexAttribPointer(aPos, 2, gl3d.FLOAT, false, 0, 0);
+        gl3d.uniform1i(gl3d.getUniformLocation(glProgram, 'uImg'), 0);
+        gl3d.uniform1i(gl3d.getUniformLocation(glProgram, 'uDepth'), 1);
+        glTiltLoc = gl3d.getUniformLocation(glProgram, 'uTilt');
+        glGlossLoc = gl3d.getUniformLocation(glProgram, 'uGloss');
+        glTimeLoc = gl3d.getUniformLocation(glProgram, 'uTime');
+        glImgTex = gl3d.createTexture();
+        glDepthTex = gl3d.createTexture();
+      }catch(err){
+        gl3d = null; stage3d.classList.add('nogl'); return false;
+      }
     }
+    if (!gl3d) return false;
+    const token = ++glTextureToken;
+    glTexturesLoaded = false;
+    stage3d.classList.remove('glready', 'nogl');
+    let loaded = 0;
+    const upload = (tex, unit, im) => {
+      gl3d.activeTexture(gl3d.TEXTURE0 + unit);
+      gl3d.bindTexture(gl3d.TEXTURE_2D, tex);
+      gl3d.pixelStorei(gl3d.UNPACK_FLIP_Y_WEBGL, true);
+      gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_WRAP_S, gl3d.CLAMP_TO_EDGE);
+      gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_WRAP_T, gl3d.CLAMP_TO_EDGE);
+      gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_MIN_FILTER, gl3d.LINEAR);
+      gl3d.texParameteri(gl3d.TEXTURE_2D, gl3d.TEXTURE_MAG_FILTER, gl3d.LINEAR);
+      gl3d.texImage2D(gl3d.TEXTURE_2D, 0, gl3d.RGBA, gl3d.RGBA, gl3d.UNSIGNED_BYTE, im);
+    };
+    const done = () => {
+      if (token !== glTextureToken) return;
+      if (++loaded === 2){
+        glTexturesLoaded = true;
+        stage3d.classList.add('glready');
+        if (stage3dOpen) resize3D();
+      }
+    };
+    const im = new Image();
+    im.onload = () => { if (token !== glTextureToken) return; upload(glImgTex, 0, im); done(); };
+    im.onerror = () => { if (token === glTextureToken) stage3d.classList.add('nogl'); };
+    im.src = data.src;
+    const dep = new Image();
+    dep.onload = () => { if (token !== glTextureToken) return; upload(glDepthTex, 1, dep); done(); };
+    dep.onerror = () => { if (token === glTextureToken) stage3d.classList.add('nogl'); };
+    dep.src = data.depth;
+    return true;
   }
-
   function render3DFrame(){
     if (gl3d && glTexturesLoaded){
       gl3d.useProgram(glProgram);
@@ -3250,8 +3279,8 @@
       gl3d.uniform1f(glTimeLoc, performance.now() * 0.001);
       gl3d.drawArrays(gl3d.TRIANGLE_STRIP, 0, 4);
     }
-    stage3dCard.style.transform = 'perspective(1050px) rotateY(' + (tiltX * 7.5).toFixed(2)
-      + 'deg) rotateX(' + (-tiltY * 5.5).toFixed(2) + 'deg)';
+    stage3dCard.style.transform = 'perspective(1450px) rotateY(' + (tiltX * 4.0).toFixed(2)
+      + 'deg) rotateX(' + (-tiltY * 3.0).toFixed(2) + 'deg)';
     stage3dSheen.style.setProperty('--gx', (50 - tiltX * 30).toFixed(1) + '%');
     stage3dSheen.style.setProperty('--gy', (38 - tiltY * 26).toFixed(1) + '%');
   }
@@ -3275,13 +3304,13 @@
     }
   }
   /* ---------- 3D版下载：导出可离线交互的 3D HTML ---------- */
-  function build3DStandaloneHtml(imgSrc, depthSrc){
+  function build3DStandaloneHtml(imgSrc, depthSrc, title){
     const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>山茶夜祭 · 3D版</title>
+<title>__TITLE__ · 3D版</title>
 <style>
   :root{color-scheme:dark;}
   *{box-sizing:border-box;}
@@ -3318,13 +3347,13 @@
 <body>
 <div class="wrap">
   <div class="kicker">FIRE FEATHER · 传说 · 3D版</div>
-  <h1>山茶夜祭 <em>3D版</em></h1>
-  <div class="stage" id="stage" aria-label="山茶夜祭 3D版，可拖动体验视差">
+  <h1>__TITLE__ <em>3D版</em></h1>
+  <div class="stage" id="stage" aria-label="__TITLE__ 3D版，可拖动体验视差">
     <canvas id="cv"></canvas>
-    <img id="fallback" alt="山茶夜祭 3D版">
+    <img id="fallback" alt="__TITLE__ 3D版">
     <div class="sheen" id="sheen"></div>
   </div>
-  <div class="hint" id="hint"><b>移动鼠标 / 拖动屏幕</b>，看花影与衣袂的景深</div>
+  <div class="hint" id="hint"><b>移动鼠标 / 拖动屏幕</b>，看人物与背景的景深</div>
   <div class="tools">
     <button type="button" id="mode" aria-pressed="false">✦ 反光版</button>
     <button type="button" id="still">保存静帧 PNG</button>
@@ -3375,8 +3404,8 @@
       gl.uniform1f(uTime, performance.now() * 0.001);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    stage.style.transform = 'perspective(1050px) rotateY(' + (tiltX * 7.5).toFixed(2)
-      + 'deg) rotateX(' + (-tiltY * 5.5).toFixed(2) + 'deg)';
+    stage.style.transform = 'perspective(1450px) rotateY(' + (tiltX * 4.0).toFixed(2)
+      + 'deg) rotateX(' + (-tiltY * 3.0).toFixed(2) + 'deg)';
     sheen.style.backgroundPosition = (50 - tiltX * 22).toFixed(1) + '% ' + (40 - tiltY * 18).toFixed(1) + '%';
     sheen.style.opacity = gloss ? 0.62 : 0.36;
   }
@@ -3391,7 +3420,7 @@
       'void main(){' +
       '  vec2 uv = (vUv - 0.5) / 1.06 + 0.5;' +
       '  float d = texture2D(uDepth, uv).r;' +
-      '  vec2 p = uv - uTilt * vec2(0.036, 0.02025) * (d - 0.5);' +
+      '  vec2 p = uv - uTilt * vec2(0.020, 0.011) * (d - 0.56);' +
       '  vec3 col = texture2D(uImg, clamp(p, 0.0, 1.0)).rgb;' +
       '  col = (col - 0.5) * 1.045 + 0.5;' +
       '  col += vec3(0.018, 0.008, 0.0) * (1.0 - uv.y);' +
@@ -3402,13 +3431,8 @@
       '    vec3 n = normalize(vec3(-dx * 9.0, -dy * 9.0, 1.0));' +
       '    vec3 l = normalize(vec3(uTilt.x * 1.35 + 0.18, -uTilt.y * 1.1 + 0.30, 1.15));' +
       '    float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 78.0);' +
-      '    vec2 q;' +
-      '    q = (p - vec2(0.795, 0.135)) / vec2(0.105, 0.080); float k1 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.320, 0.195)) / vec2(0.085, 0.075); float k2 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.560, 0.425)) / vec2(0.090, 0.085); float k3 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.085, 0.890)) / vec2(0.105, 0.100); float k4 = exp(-dot(q, q));' +
-      '    q = (p - vec2(0.700, 0.085)) / vec2(0.095, 0.070); float k5 = exp(-dot(q, q));' +
-      '    float hot = clamp(k1 + k2 * 0.85 + k3 * 0.80 + k4 * 0.75 + k5 * 0.35, 0.0, 1.0);' +
+      '    float hotMap = texture2D(uDepth, p).g;' +
+      '    float hot = clamp(hotMap * 1.35 + spec * 0.30, 0.0, 1.0);' +
       '    float band = p.x * 0.8 + p.y * 0.6;' +
       '    float sweep = 0.50 + uTilt.x * 0.25 - uTilt.y * 0.09 + sin(uTime * 0.65) * 0.028;' +
       '    float ts = (band - sweep) / 0.050; float strip = exp(-ts * ts);' +
@@ -3477,8 +3501,8 @@
     modeBtn.setAttribute('aria-pressed', gloss ? 'true' : 'false');
     modeBtn.textContent = gloss ? '✦ 反光已开' : '✦ 反光版';
     hint.innerHTML = gloss
-      ? '<b>反光版</b>：移动鼠标 / 拖动屏幕，看花朵与金饰泛起流光'
-      : '<b>移动鼠标 / 拖动屏幕</b>，看花影与衣袂的景深';
+      ? '<b>反光版</b>：移动鼠标 / 拖动屏幕，看光点与金饰泛起流光'
+      : '<b>移动鼠标 / 拖动屏幕</b>，看人物与背景的景深';
   }
   function saveStill(){
     if (!gl || !ready) return;
@@ -3488,7 +3512,7 @@
     var url = cv.toDataURL('image/png');
     cv.width = ow; cv.height = oh; gl.viewport(0, 0, ow, oh);
     tiltX = ox; tiltY = oy; renderOnce();
-    var a = document.createElement('a'); a.href = url; a.download = '山茶夜祭 3D版 静帧.png'; a.click();
+    var a = document.createElement('a'); a.href = url; a.download = '__TITLE__ 3D版 静帧.png'; a.click();
   }
   function setFromPointer(e){
     var r = stage.getBoundingClientRect();
@@ -3546,8 +3570,8 @@
     var dx, dy;
     if (idle){
       var t = now * 0.00042;
-      dx = Math.sin(t) * 0.46;
-      dy = Math.cos(t * 0.78) * 0.20;
+      dx = Math.sin(t) * 0.28;
+      dy = Math.cos(t * 0.78) * 0.12;
     } else { dx = targetX; dy = targetY; }
     tiltX += (dx - tiltX) * 0.075;
     tiltY += (dy - tiltY) * 0.075;
@@ -3559,18 +3583,24 @@
 </body>
 </html>`;
     return html
-      .replace('__IMG__', () => imgSrc || CARD58_3D_SRC)
-      .replace('__DEPTH__', () => depthSrc || CARD58_DEPTH_SRC);
+      .replace(/__TITLE__/g, () => String(title || '山茶夜祭').replace(/\s*3D版\s*$/, '') || '山茶夜祭')
+      .replace('__IMG__', () => imgSrc || '')
+      .replace('__DEPTH__', () => depthSrc || '');
   }
-  function build3DStandaloneBlobUrl(imgSrc, depthSrc){
-    const blob = new Blob([build3DStandaloneHtml(imgSrc, depthSrc)], { type: 'text/html;charset=utf-8' });
+  function build3DStandaloneBlobUrl(imgSrc, depthSrc, title){
+    const blob = new Blob([build3DStandaloneHtml(imgSrc, depthSrc, title)], { type: 'text/html;charset=utf-8' });
     return URL.createObjectURL(blob);
   }
   function download3DStandalone(){
-    const meta = CARD_META[THREE_D_IDX] || { name: '山茶夜祭 3D版' };
-    ensure3DAssets().then(function(){
-      const url = build3DStandaloneBlobUrl();
-      triggerDownload(url, meta.name + '.html');
+    let idx = THREE_D_IDX;
+    if (stage3dOpen && current3DIdx >= 0 && CARD_META[current3DIdx]) idx = current3DIdx;
+    else if (modalIdx >= 0 && CARD_META[modalIdx] && CARD_META[modalIdx].threeD) idx = modalIdx;
+    const meta = CARD_META[idx];
+    if (!meta) return;
+    ensure3DAssets(idx).then(function(data){
+      const baseName = meta.name.replace(/\s*3D版\s*$/, '');
+      const url = build3DStandaloneBlobUrl(data.src, data.depth, baseName);
+      triggerDownload(url, baseName + ' 3D版.html');
       setTimeout(() => { try{ URL.revokeObjectURL(url); }catch(_){} }, 30000);
     }).catch(function(){
       showToast('3D 资源加载失败，请稍后重试');
@@ -3600,12 +3630,21 @@
     stage3dMode.setAttribute('aria-pressed', gloss3d ? 'true' : 'false');
     stage3dMode.textContent = gloss3d ? '✦ 反光已开' : '✦ 反光版';
     stage3dHint.innerHTML = gloss3d
-      ? '<b>反光版</b>：移动鼠标 / 拖动屏幕，看花朵与金饰泛起流光'
-      : '<b>移动鼠标 / 拖动屏幕</b>，看花影与衣袂的景深';
+      ? '<b>反光版</b>：移动鼠标 / 拖动屏幕，看光点与金饰泛起流光'
+      : '<b>移动鼠标 / 拖动屏幕</b>，看人物与背景的景深';
     if (typeof render3DFrame === 'function') render3DFrame();
   }
   function openStage3d(withGloss){
-    if (THREE_D_IDX < 0 || !CARD_META[THREE_D_IDX]) return;
+    let idx = THREE_D_IDX;
+    if (modalIdx >= 0 && CARD_META[modalIdx] && CARD_META[modalIdx].threeD) idx = modalIdx;
+    const meta = CARD_META[idx];
+    if (!meta || !meta.threeD) return;
+    current3DIdx = idx;
+    const baseName = meta.name.replace(/\s*3D版\s*$/, '');
+    if (stage3dKicker) stage3dKicker.textContent = 'FIRE FEATHER · ' + RARITY_LABEL[meta.rarity] + ' · 3D版';
+    if (stage3dTitle) stage3dTitle.innerHTML = baseName + ' 3D版 <em>裸眼 3D</em>';
+    stage3dCard.setAttribute('aria-label', baseName + ' 3D版，移动指针改变视角');
+    stage3dFallback.alt = baseName + ' 3D版';
     stage3dPreviewOnly = !!(cardModal && cardModal.classList.contains('preview') && modalPreviewOnly);
     stage3dGlossLocked = !stage3dPreviewOnly && !DESIGNER_EDITION && !playerState.glossUnlocked;
     stage3dDownload.hidden = stage3dPreviewOnly;
@@ -3616,13 +3655,15 @@
     setStage3dGloss(withGloss === true && !stage3dGlossLocked);
     stage3d.classList.add('on');
     stage3d.setAttribute('aria-hidden', 'false');
-    ensure3DAssets().then(function(){
-      if (!stage3dOpen) return;
-      stage3dFallback.src = CARD58_3D_SRC;
+    ensure3DAssets(idx).then(function(data){
+      if (!stage3dOpen || current3DIdx !== idx) return;
+      stage3dFallback.src = data.src;
       resize3D();
-      setupGL3D();
-      cancelAnimationFrame(stage3dRAF);
-      stage3dRAF = requestAnimationFrame(draw3D);
+      stage3d.classList.remove('glready');
+      if (setupGL3D(data)){
+        cancelAnimationFrame(stage3dRAF);
+        stage3dRAF = requestAnimationFrame(draw3D);
+      }
     }).catch(function(){
       if (stage3dOpen) showToast('3D 资源加载失败，请稍后重试');
     });
@@ -3691,8 +3732,7 @@
   stage3dDownload.addEventListener('click', e => {
     e.stopPropagation();
     if (stage3dPreviewOnly) return;
-    const meta = CARD_META[THREE_D_IDX];
-    if (!meta) return;
+    if (current3DIdx < 0 || !CARD_META[current3DIdx] || !CARD_META[current3DIdx].threeD) return;
     download3DStandalone();
     flashDownload(stage3dDownload, '已开始下载', '下载 3D 版');
   });
