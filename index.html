@@ -844,6 +844,15 @@
   html.compact .bagExchangeText b{font-size:15px;}
   html.compact .bagExchangeBtn{font-size:14px;padding:10px 12px;min-height:44px;}
   html.compact .singleDrawBtn{position:absolute;left:0;top:70px;}
+  .themePackBtn{position:absolute;left:0;top:42px;color:#f3d6ff;border-color:rgba(201,139,255,.55);background:linear-gradient(180deg,rgba(62,27,92,.93),rgba(24,10,38,.96));}
+  .themePackBtn.on{color:#fff1cf;border-color:#ffd58c;background:linear-gradient(180deg,#7a2f61,#3b143b);}
+  html.compact .themePackBtn{left:155px;top:70px;}
+  .packModeTag{position:absolute;left:50%;bottom:34px;transform:translateX(-50%) translateZ(calc(var(--d) / 2 + 1.2px));padding:5px 14px;border-radius:999px;border:1px solid rgba(255,220,150,.8);background:linear-gradient(135deg,#53207f,#b04486);color:#ffe8c2;font:700 11px/1 "Noto Serif SC","Songti SC","SimSun",serif;letter-spacing:.22em;box-shadow:0 4px 18px rgba(120,40,180,.5);pointer-events:none;display:none;white-space:nowrap;}
+  html.limitedPack .packModeTag{display:block;}
+  html.limitedPack .pack.open .packModeTag{display:none;}
+  .packModeNote{margin-top:8px;padding:6px 8px;border-radius:8px;border:1px dashed rgba(201,139,255,.35);background:rgba(123,56,180,.12);color:#d7b4ef;font-size:9px;line-height:1.5;}
+  .packModeNote[hidden]{display:none;}
+  html.compact .packModeNote{font-size:12px;padding:8px 10px;line-height:1.5;}
   /* 手机端性能：关闭常驻动画与大面积背景模糊，减少 GPU 与内存压力 */
   html.compact .pack{animation:none;}
   html.compact .holo{animation:none;}
@@ -875,6 +884,7 @@
     <span class="modeBadge" id="modeBadge">玩家版</span>
     <button class="walletBtn" id="welfareBtn" type="button" aria-controls="welfarePanel" aria-expanded="false">✦ 抽数 <b id="ticketCount">0</b></button>
     <button class="walletBtn singleDrawBtn" id="singleDrawBtn" type="button" title="单抽 1 张，消耗 1 抽">✦ 单抽 1 抽</button>
+    <button class="walletBtn themePackBtn" id="themePackBtn" type="button" title="当前：普通卡包，点击切换到限定卡包">✦ 限定卡包</button>
     <button class="walletBtn galleryBtn" id="galleryBtn" type="button" aria-controls="galleryPanel" aria-expanded="false" hidden>全部卡牌</button>
   </div>
 
@@ -891,6 +901,7 @@
 
       <div class="pbody foil" id="pbody">
       </div>
+      <div class="packModeTag">限定卡包</div>
 
       <div class="pband" id="pband">
         <div class="strip" id="strip">
@@ -992,6 +1003,7 @@
       <button class="packRefresh packUrlBtn" id="packUrlBtn" type="button">设置清单</button>
       <button class="packRefresh" id="packRefresh" type="button">联网更新</button>
     </div>
+    <div class="packModeNote" id="packModeNote" hidden>限定卡包：只产出基础普通、基础稀有与新限定史诗；史诗保底共享，传说与 3D 版保底只在普通卡包触发。</div>
     <div class="probGrid" id="probGrid"></div>
     <div class="probFoot">卡片数字为单张权重 · 点击卡牌查看大图 · 5 连为实际概率</div>
   </section>
@@ -1228,6 +1240,8 @@
   const modeBadge = document.getElementById('modeBadge');
   const welfareBtn = document.getElementById('welfareBtn');
   const singleDrawBtn = document.getElementById('singleDrawBtn');
+  const themePackBtn = document.getElementById('themePackBtn');
+  const packModeNote = document.getElementById('packModeNote');
   const galleryBtn = document.getElementById('galleryBtn');
   const ticketCount = document.getElementById('ticketCount');
   const welfarePanel = document.getElementById('welfarePanel');
@@ -1399,11 +1413,59 @@
     { name:'寺院素斋', rarity:'epic', weight:1 },
     { name:'静心抄经', rarity:'epic', weight:1 },
     { name:'庭院扫叶', rarity:'epic', weight:1 },
+    { name:'雪日捧雪', rarity:'epic', weight:10, limited:true },
+    { name:'雪夜凝望', rarity:'epic', weight:10, limited:true },
+    { name:'飞雪相邀', rarity:'epic', weight:10, limited:true },
+    { name:'雪晴时分', rarity:'epic', weight:10, limited:true },
+    { name:'圣诞树前', rarity:'epic', weight:10, limited:true },
+    { name:'灯下雪颜', rarity:'epic', weight:10, limited:true },
+    { name:'办公室回眸', rarity:'epic', weight:10, limited:true },
+    { name:'微醺麦酒', rarity:'epic', weight:10, limited:true },
+    { name:'归途暮色', rarity:'epic', weight:10, limited:true },
+    { name:'值班时刻', rarity:'epic', weight:10, limited:true },
+    { name:'咖啡馆侦探', rarity:'epic', weight:10, limited:true },
+    { name:'街角下午茶', rarity:'epic', weight:10, limited:true },
+    { name:'桥上追迹', rarity:'epic', weight:10, limited:true },
+    { name:'圣堂祈愿', rarity:'epic', weight:10, limited:true },
+    { name:'天使凝望', rarity:'epic', weight:10, limited:true },
+    { name:'圣光天使', rarity:'epic', weight:10, limited:true },
+    { name:'战场天使', rarity:'epic', weight:10, limited:true },
+    { name:'雪中花影', rarity:'epic', weight:10, limited:true },
+    { name:'雪球正中', rarity:'epic', weight:10, limited:true },
+    { name:'扬雪一笑', rarity:'epic', weight:10, limited:true },
+    { name:'雪林瞄准', rarity:'epic', weight:10, limited:true },
+    { name:'站台扫雪', rarity:'epic', weight:10, limited:true },
+    { name:'雪轨归人', rarity:'epic', weight:10, limited:true },
+    { name:'雪国回眸', rarity:'epic', weight:10, limited:true },
+    { name:'放大镜下的真相', rarity:'epic', weight:10, limited:true },
+    { name:'海风烤鱼', rarity:'epic', weight:10, limited:true },
+    { name:'船上海钓', rarity:'epic', weight:10, limited:true },
+    { name:'今日渔获', rarity:'epic', weight:10, limited:true },
+    { name:'踏浪而行', rarity:'epic', weight:10, limited:true },
+    { name:'沙滩小憩', rarity:'epic', weight:10, limited:true },
+    { name:'海岛午休', rarity:'epic', weight:10, limited:true },
+    { name:'炉边暖意', rarity:'epic', weight:10, limited:true },
+    { name:'便利店黄昏', rarity:'epic', weight:10, limited:true },
+    { name:'厨房烘焙', rarity:'epic', weight:10, limited:true },
+    { name:'风雪狙击', rarity:'epic', weight:10, limited:true },
   ];
   const CARD_IMAGES = CARD_META.map((_, i) => 'assets/cards/card_' + (i + 1) + '.jpg');
   const CARD_THUMBS = CARD_META.map((_, i) => 'assets/thumbs/card_' + (i + 1) + '.jpg');
   const CARD_ORIGINALS = CARD_META.map((_, i) => 'assets/originals/card_' + (i + 1) + (i >= 54 ? '.jpg' : '.png'));
   const BASE_CARD_COUNT = CARD_META.length;
+  function standardPoolIndices(){
+    const out = [];
+    for (let i = 0; i < CARD_META.length; i++){ if (!CARD_META[i].limited) out.push(i); }
+    return out;
+  }
+  function limitedPoolIndices(){
+    const out = [];
+    for (let i = 0; i < BASE_CARD_COUNT; i++){
+      const c = CARD_META[i];
+      if (c.limited || c.rarity === 'common' || c.rarity === 'rare') out.push(i);
+    }
+    return out;
+  }
   const REMOTE_PACK_KEY = 'feather_remote_pack_v1';
   const PACK_URL_KEY = 'feather_card_pack_url_v1';
   const DEFAULT_PACK_URL = 'cards.json';
@@ -1467,8 +1529,11 @@
   const LEGEND_PITY_KEY = 'feather_legend_pity_v1';
   const THREE_D_PITY_LIMIT = 300;
   const THREE_D_PITY_KEY = 'feather_3d_pity_v1';
-  let TOTAL_WEIGHT = CARD_META.reduce((sum, c) => sum + c.weight, 0);
+  let TOTAL_WEIGHT = 0;
+  let LIMITED_TOTAL_WEIGHT = 0;
   let CARD_MARGINAL = [];
+  let LIMITED_MARGINAL = [];
+  let activePack = 'standard';
   function loadPity(){
     try { const v = parseInt(localStorage.getItem(PITY_KEY), 10); if (Number.isFinite(v)) return Math.max(0, Math.min(PITY_LIMIT - 1, v)); } catch(e){}
     return 0;
@@ -1492,9 +1557,10 @@
   let pendingThreeDPity = threeDPityCount;
 
   /* 精确计算：5 连抽时每张卡出现的概率（按稀有度和单张权重分组） */
-  function computeCardMarginal(){
+  function computeCardMarginal(indices, totalWeight){
     const cats = [], map = new Map();
-    CARD_META.forEach((c, i) => {
+    indices.forEach(i => {
+      const c = CARD_META[i];
       const key = c.rarity + '|' + c.weight;
       let at = map.get(key);
       if (at === undefined){
@@ -1511,7 +1577,7 @@
       dp.forEach((pr, key) => {
         const c = key.split(',').map(Number);
         const used = cats.reduce((sum, cat, i) => sum + (cat.repeatable ? 0 : c[i] * cat.weight), 0);
-        const rem = TOTAL_WEIGHT - used;
+        const rem = totalWeight - used;
         cats.forEach((cat, i) => {
           const remN = cat.repeatable ? cat.count : cat.count - c[i];
           if (remN <= 0) return;
@@ -1534,7 +1600,15 @@
     });
     return out;
   }
-  CARD_MARGINAL = computeCardMarginal();
+  function refreshPackMath(){
+    const std = standardPoolIndices();
+    TOTAL_WEIGHT = std.reduce((sum, i) => sum + CARD_META[i].weight, 0);
+    CARD_MARGINAL = computeCardMarginal(std, TOTAL_WEIGHT);
+    const lim = limitedPoolIndices();
+    LIMITED_TOTAL_WEIGHT = lim.reduce((sum, i) => sum + CARD_META[i].weight, 0);
+    LIMITED_MARGINAL = computeCardMarginal(lim, LIMITED_TOTAL_WEIGHT);
+  }
+  refreshPackMath();
 
   function pct(v){
     if (!(v > 0)) return '0%';
@@ -1912,43 +1986,52 @@
   }
 
   function buildProb(){
-    const weights = CARD_META.map(c => c.weight);
-    const singles = CARD_META.map(c => c.weight / TOTAL_WEIGHT * 100);
-    const fives = CARD_MARGINAL.map(v => v * 100);
+    const pack = activePack;
+    const idxs = pack === 'limited' ? limitedPoolIndices() : standardPoolIndices();
+    const total = pack === 'limited' ? LIMITED_TOTAL_WEIGHT : TOTAL_WEIGHT;
+    const marg = pack === 'limited' ? LIMITED_MARGINAL : CARD_MARGINAL;
+    const weights = idxs.map(i => CARD_META[i].weight);
+    const fives = idxs.map(i => (marg[i] || 0) * 100);
     probSingle.textContent = pct(Math.min(...weights)) + '–' + pct(Math.max(...weights));
     probFive.textContent = pct(Math.min(...fives)) + '–' + pct(Math.max(...fives));
     const cnt = { common:0, rare:0, epic:0, legendary:0 };
-    CARD_META.forEach(c => cnt[c.rarity]++);
+    idxs.forEach(i => { cnt[CARD_META[i].rarity]++; });
     const parts = ['common','rare','epic','legendary'].filter(t => cnt[t]).map(t => RARITY_LABEL[t] + ' ' + cnt[t]);
     const weightGroups = [];
     ['common','rare','epic','legendary'].forEach(t => {
       const ws = [];
-      CARD_META.forEach(c => { if (c.rarity === t && !ws.some(w => Math.abs(w - c.weight) < 1e-9)) ws.push(c.weight); });
+      idxs.forEach(i => {
+        const c = CARD_META[i];
+        if (c.rarity === t && !ws.some(w => Math.abs(w - c.weight) < 1e-9)) ws.push(c.weight);
+      });
       if (ws.length) weightGroups.push(RARITY_LABEL[t] + ' ' + ws.map(pct).join(' / '));
     });
-    probSub.innerHTML = CARD_META.length + ' 张 · ' + parts.join(' / ') + '<br>单张权重：' + weightGroups.join(' · ') + ' · 普通可重复';
+    probSub.innerHTML = (pack === 'limited' ? '限定卡包 · ' : '') + idxs.length + ' 张 · ' + parts.join(' / ') + '<br>单张权重：' + weightGroups.join(' · ') + ' · 普通可重复';
     probGrid.innerHTML = '';
     updatePityUI();
+    if (packModeNote) packModeNote.hidden = pack !== 'limited';
     if (!probPanel || !probPanel.classList.contains('on')) return;
     const rank = RARITY_RANK;
-    CARD_META.map((meta, i) => ({ meta, i }))
+    idxs.map(i => ({ meta: CARD_META[i], i }))
       .sort((a, b) => (rank[a.meta.rarity] - rank[b.meta.rarity]) || (a.i - b.i))
       .forEach(({ meta, i }) => {
+        const tileS = total ? meta.weight / total * 100 : 0;
+        const tileF = (marg[i] || 0) * 100;
         const item = document.createElement('div');
         item.className = 'probItem';
         item.dataset.r = meta.rarity;
         item.dataset.idx = i;
-        item.title = meta.name + ' · ' + RARITY_LABEL[meta.rarity] + ' · 权重 ' + pct(weights[i]) + ' · 单抽实际 ' + pct(singles[i]) + ' · 5连 ' + pct(fives[i]) + ' · 点击查看大图';
+        item.title = meta.name + ' · ' + RARITY_LABEL[meta.rarity] + ' · 权重 ' + pct(meta.weight) + ' · 单抽实际 ' + pct(tileS) + ' · 5连 ' + pct(tileF) + ' · 点击查看大图';
         item.tabIndex = 0;
         item.setAttribute('role', 'button');
         item.setAttribute('aria-label', meta.name + '，点击查看大图' + (DESIGNER_EDITION ? '' : '，玩家版仅查看不提供下载'));
-        const openItem = () => openCardModal(i, { previewOnly: !DESIGNER_EDITION });
+        const openItem = () => openCardModal(i, { previewOnly: !DESIGNER_EDITION, pack });
         item.addEventListener('click', openItem);
         item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openItem(); } });
         const img = document.createElement('img');
         img.src = CARD_THUMBS[i]; img.alt = meta.name; img.draggable = false; img.loading = 'lazy'; img.decoding = 'async';
         const pEl = document.createElement('b');
-        pEl.textContent = pct(weights[i]);
+        pEl.textContent = pct(meta.weight);
         const nm = document.createElement('em');
         nm.textContent = meta.name;
         item.append(img, pEl, nm);
@@ -2039,8 +2122,7 @@
       CARD_THUMBS.push(c.image);
       extra++;
     });
-    TOTAL_WEIGHT = CARD_META.reduce((sum, c) => sum + c.weight, 0);
-    CARD_MARGINAL = computeCardMarginal();
+    refreshPackMath();
     remotePackInfo = { source: source || 'local', count: extra };
     refreshPackUI();
     buildProb();
@@ -2206,7 +2288,7 @@
   let revealTimer = 0;
   let pendingBag = [];
   function pickCards(count){
-    const pool = CARD_META.map((c, i) => ({ meta: c, idx: i }));
+    const pool = (activePack === 'limited' ? limitedPoolIndices() : standardPoolIndices()).map(i => ({ meta: CARD_META[i], idx: i }));
     const picked = [];
     let cPity = pityCount;
     let cLegendPity = legendPityCount;
@@ -2343,7 +2425,7 @@
       if (welfarePanel && welfarePanel.classList.contains('on')) setWelfare(false);
       if (galleryPanel && galleryPanel.classList.contains('on')) setGallery(false);
       if (bagPanel && bagPanel.classList.contains('on')) setBag(false);
-      openCardModal(one.idx);
+      openCardModal(one.idx, { pack: activePack });
       if (gotLegend3D) setTimeout(() => showToast('获得 3D 版「山茶夜祭」· 已自动解锁反光 3D'), 420);
     } finally {
       singleDrawLock = false;
@@ -2533,10 +2615,11 @@
       tipEl.style.transform = 'scale(' + (1 + .18 * Math.sin(nowS * 13)).toFixed(2) + ')';
     } else tipEl.style.opacity = 0;
 
-    const hintHtml = opened ? '抽到 <b>5</b> 张卡牌'
+    const packPrefix = activePack === 'limited' ? '限定卡包 · ' : '';
+    const hintHtml = opened ? packPrefix + '抽到 <b>5</b> 张卡牌'
       : (!DESIGNER_EDITION && !canDrawPack()) ? '抽数不足 · 点击左上角 <b>抽数</b> 领取'
       : p > 0 ? (p > .965 ? '松手就撕开了' : '继续往右撕')
-      : '按住封口 <b>往右拖</b> 撕开';
+      : packPrefix + '按住封口 <b>往右拖</b> 撕开';
     if (hintHtml !== lastHintHtml){ lastHintHtml = hintHtml; hintEl.innerHTML = hintHtml; }
     resetEl.classList.toggle('on', p > .04 || opened);
   }
@@ -2725,7 +2808,7 @@
     for (let i = 0; i < burstCount; i++){
       setTimeout(() => spark(4 + Math.random() * 240, BAND - 8 + Math.random() * 26), i * burstGap);
     }
-    hintEl.innerHTML = '抽到 <b>5</b> 张卡牌';
+    hintEl.innerHTML = (activePack === 'limited' ? '限定卡包 · ' : '') + '抽到 <b>5</b> 张卡牌';
     resetEl.textContent = canDrawPack() ? '再来一次' : '抽数不足 · 领取抽数';
     resetEl.classList.add('on');
     clearTimeout(revealTimer);
@@ -2764,6 +2847,48 @@
     measureSceneBox();
     drawHand();
     render();
+  }
+
+  function updatePackModeUI(){
+    const limited = activePack === 'limited';
+    document.documentElement.classList.toggle('limitedPack', limited);
+    if (themePackBtn){
+      themePackBtn.textContent = limited ? '✦ 普通卡包' : '✦ 限定卡包';
+      themePackBtn.classList.toggle('on', limited);
+      themePackBtn.setAttribute('aria-pressed', limited ? 'true' : 'false');
+      themePackBtn.title = limited ? '当前：限定卡包，点击切回普通卡包' : '当前：普通卡包，点击切换到限定卡包';
+    }
+    lastHintHtml = '';
+  }
+  function setActivePack(pack){
+    pack = pack === 'limited' ? 'limited' : 'standard';
+    if (pack === activePack) return;
+    if (opened){
+      pityCount = pendingPity; savePity();
+      legendPityCount = pendingLegendPity; saveLegendPity();
+      threeDPityCount = pendingThreeDPity; saveThreeDPity();
+    }
+    activePack = pack;
+    opened = false; p = 0; dragging = false;
+    if (typeof closeCardModal === 'function' && cardModal) closeCardModal();
+    clearTimeout(revealTimer);
+    stageEl.classList.remove('revealed');
+    rollEl.style.transition = 'none';
+    rollEl.style.opacity = 0;
+    packEl.classList.remove('open', 'dragging');
+    hovX = 0; hovY = 0;
+    if (glowRaf){ cancelAnimationFrame(glowRaf); glowRaf = 0; }
+    burstAt = -1e9;
+    packEl.style.transition = '';
+    packEl.style.transform = 'rotateX(2deg) rotateY(-8deg)';
+    resetEl.textContent = '重新封好';
+    updatePackModeUI();
+    measureSceneBox();
+    drawHand();
+    render();
+    updatePityUI();
+    if (probPanel && probPanel.classList.contains('on')) buildProb();
+    if (bagPanel && bagPanel.classList.contains('on')) updateBagUI();
   }
 
   stageEl.addEventListener('pointermove', e => {
@@ -2823,6 +2948,7 @@
   });
   bagClose.addEventListener('click', e => { e.stopPropagation(); setBag(false); });
   if (singleDrawBtn) singleDrawBtn.addEventListener('click', e => { e.stopPropagation(); singleDraw(); });
+  if (themePackBtn) themePackBtn.addEventListener('click', e => { e.stopPropagation(); setActivePack(activePack === 'limited' ? 'standard' : 'limited'); });
   if (bagExchangeBtn) bagExchangeBtn.addEventListener('click', e => { e.stopPropagation(); exchangeCommonCards(); });
   galleryBtn.addEventListener('click', e => {
     e.stopPropagation();
@@ -2871,6 +2997,9 @@
   function openCardModal(idx, opts){
     const meta = CARD_META[idx];
     if (!meta) return;
+    const modalPack = (opts && opts.pack) || (meta.limited ? 'limited' : 'standard');
+    const modalTotal = modalPack === 'limited' ? LIMITED_TOTAL_WEIGHT : TOTAL_WEIGHT;
+    const modalMarg = modalPack === 'limited' ? LIMITED_MARGINAL : CARD_MARGINAL;
     modalIdx = idx;
     const is3d = !!meta.threeD;
     const previewOnly = !!(opts && opts.previewOnly) && !DESIGNER_EDITION;
@@ -2892,8 +3021,8 @@
     cardModalImg.src = CARD_IMAGES[idx];
     cardModalImg.alt = meta.name;
     cardModalName.textContent = meta.name;
-    cardModalInfo.textContent = RARITY_LABEL[meta.rarity] + ' · 权重 ' + pct(meta.weight)
-      + ' · 单抽 ' + pct(meta.weight / TOTAL_WEIGHT * 100) + ' · 五连 ' + pct(CARD_MARGINAL[idx] * 100);
+    cardModalInfo.textContent = RARITY_LABEL[meta.rarity] + (meta.limited ? ' · 限定卡包' : '') + ' · 权重 ' + pct(meta.weight)
+      + ' · 单抽 ' + pct(modalTotal ? meta.weight / modalTotal * 100 : 0) + ' · 五连 ' + pct((modalMarg[idx] || 0) * 100);
     cardModal.classList.add('on');
     document.documentElement.classList.add('modalOpen');
     cardModal.setAttribute('aria-hidden', 'false');
@@ -3594,6 +3723,7 @@
   }
   const gotDailyLogin = ensureDailyLogin();
   applyEditionUI();
+  updatePackModeUI();
   try {
     /* 活动页统一多开一页：当前游戏页面保持不动 */
     if (voteLink){
@@ -3642,6 +3772,7 @@
   window.__tear = { get p(){ return p; }, set p(v){ p = clamp01(v); render(); }, finish, reset, drawHand,
     syncPack: syncRemotePack, applyRemotePack, refreshPackUI,
     setPackUrl: applyPackUrl, getRemotePack: () => ({ url: CARD_PACK_URL, total: CARD_META.length, base: BASE_CARD_COUNT, source: remotePackInfo.source, names: CARD_META.map(c => c.name) }),
+    getPack: () => activePack, setPack: setActivePack,
     getPity: () => pityCount, getPendingPity: () => pendingPity,
     setPity(v){ pityCount = Math.max(0, Math.min(PITY_LIMIT - 1, Math.floor(+v || 0))); pendingPity = pityCount; savePity(); updatePityUI(); },
     getLegendPity: () => legendPityCount, getPendingLegendPity: () => pendingLegendPity,
