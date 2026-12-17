@@ -27,7 +27,7 @@
   }
   .stage{
     position:absolute;left:50%;top:50%;width:560px;height:760px;margin:-380px 0 0 -280px;
-    overflow:hidden;transform-origin:50% 50%;will-change:transform;
+    overflow:hidden;transform-origin:50% 50%;will-change:transform;touch-action:pan-y;
   }
   .spot{
     position:absolute;left:50%;top:41%;width:720px;height:720px;margin:-360px 0 0 -360px;
@@ -110,6 +110,7 @@
 
   /* ================= 铝箔材质 ================= */
   .foil{
+    --pack-face:url("assets/face.jpg");
     background-color:#541810;
     background-image:
       /* 顶部封口油光 */
@@ -117,9 +118,9 @@
       /* 边缘压暗 */
       radial-gradient(126% 106% at 50% 36%, transparent 52%, rgba(22,4,3,.5) 100%),
       /* 实拍质感正面：只铺在袋身那一段，上下 14px 留给 3D 封口 */
-      url("assets/face.jpg");
-    background-size:100% 100%, 100% 100%, 100% 312px;
-    background-position:0 0, 0 0, 0 14px;
+      var(--pack-face);
+    background-size:100% 100%, 100% 100%, cover;
+    background-position:0 0, 0 0, center center;
     background-repeat:no-repeat;
   }
   .holo{
@@ -293,6 +294,13 @@
   }
 
   /* ================= 界面 ================= */
+  .packDock{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid rgba(231,187,99,.32);border-radius:999px;background:rgba(20,10,8,.74);box-shadow:0 6px 22px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-width:calc(100% - 20px);transition:opacity .2s ease,transform .2s ease;}
+  .packDock.hide{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none;}
+  .packDock .packTab{font-family:inherit;white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid transparent;background:transparent;color:#d9c2a8;font-size:11px;letter-spacing:.08em;cursor:pointer;touch-action:manipulation;transition:transform .18s ease;}
+  .packDock .packTab:hover{color:#ffe8c2;border-color:rgba(231,187,99,.28);}
+  .packDock .packTab.on{color:#241006 !important;border-color:#ffe9bd;background:linear-gradient(135deg,#fff0c0,#eab060 55%,#cc8de0);box-shadow:0 0 16px rgba(255,204,130,.45);}
+  html.compact .packDock{bottom:154px;gap:4px;padding:5px 5px;}
+  html.compact .packDock .packTab{padding:7px 10px;font-size:13px;}
   .hint{position:absolute;left:0;right:0;bottom:66px;text-align:center;
     font-size:12.5px;color:#c6b09b;letter-spacing:.15em;transition:opacity .3s ease}
   .hint b{color:#f6ddb5;font-weight:600}
@@ -342,7 +350,7 @@
   .bagBtn:focus-visible{outline:2px solid rgba(231,187,99,.9);outline-offset:2px;}
   .bagBtn[hidden]{display:none;}
   .probPanel{
-    position:absolute;right:10px;top:124px;width:194px;z-index:40;
+    position:absolute;right:10px;top:124px;width:194px;z-index:48;
     padding:12px 11px 10px;border-radius:16px;
     background:linear-gradient(165deg, rgba(44,24,15,.96), rgba(16,9,7,.97));
     border:1px solid rgba(231,187,99,.32);
@@ -737,7 +745,7 @@
   .galleryBtn{background:linear-gradient(180deg, rgba(78,36,55,.94), rgba(28,12,20,.96));}
 
   .welfarePanel,.galleryPanel{
-    position:absolute;right:10px;top:124px;z-index:40;display:flex;flex-direction:column;
+    position:absolute;right:10px;top:124px;z-index:48;display:flex;flex-direction:column;
     padding:12px 11px 10px;border-radius:16px;
     background:linear-gradient(165deg, rgba(44,24,15,.96), rgba(16,9,7,.97));
     border:1px solid rgba(231,187,99,.32);
@@ -847,9 +855,11 @@
   .themePackBtn{position:absolute;left:0;top:42px;color:#f3d6ff;border-color:rgba(201,139,255,.55);background:linear-gradient(180deg,rgba(62,27,92,.93),rgba(24,10,38,.96));}
   .themePackBtn.on{color:#fff1cf;border-color:#ffd58c;background:linear-gradient(180deg,#7a2f61,#3b143b);}
   html.compact .themePackBtn{left:155px;top:70px;}
-  .packModeTag{position:absolute;left:50%;bottom:34px;transform:translateX(-50%) translateZ(calc(var(--d) / 2 + 1.2px));padding:5px 14px;border-radius:999px;border:1px solid rgba(255,220,150,.8);background:linear-gradient(135deg,#53207f,#b04486);color:#ffe8c2;font:700 11px/1 "Noto Serif SC","Songti SC","SimSun",serif;letter-spacing:.22em;box-shadow:0 4px 18px rgba(120,40,180,.5);pointer-events:none;display:none;white-space:nowrap;}
-  html.limitedPack .packModeTag{display:block;}
-  html.limitedPack .pack.open .packModeTag{display:none;}
+  .packModeTag{position:absolute;left:50%;bottom:34px;transform:translateX(-50%) translateZ(calc(var(--d) / 2 + 1.2px));padding:5px 14px;border-radius:999px;border:1px solid rgba(255,220,150,.8);background:linear-gradient(135deg,#53207f,#b04486);color:#ffe8c2;font:700 11px/1 "Noto Serif SC","Songti SC","SimSun",serif;letter-spacing:.22em;box-shadow:0 4px 18px rgba(120,40,180,.5);pointer-events:none;display:block;white-space:nowrap;}
+  .packModeTag.pack-standard{background:linear-gradient(180deg,rgba(78,38,22,.96),rgba(38,18,12,.96));border-color:rgba(255,214,160,.7);box-shadow:0 4px 18px rgba(120,60,30,.45);}
+  .packModeTag.pack-limited{background:linear-gradient(135deg,#53207f,#b04486);border-color:rgba(255,220,150,.8);box-shadow:0 4px 18px rgba(120,40,180,.5);}
+  .packModeTag.pack-all{background:linear-gradient(135deg,#8a4e1c,#d18a36 52%,#7a3a13);border-color:rgba(255,232,180,.9);box-shadow:0 4px 20px rgba(200,130,50,.5);letter-spacing:.18em;}
+  .pack.open .packModeTag{display:none;}
   .packModeNote{margin-top:8px;padding:6px 8px;border-radius:8px;border:1px dashed rgba(201,139,255,.35);background:rgba(123,56,180,.12);color:#d7b4ef;font-size:9px;line-height:1.5;}
   .packModeNote[hidden]{display:none;}
   html.compact .packModeNote{font-size:12px;padding:8px 10px;line-height:1.5;}
@@ -888,7 +898,7 @@
     <button class="walletBtn galleryBtn" id="galleryBtn" type="button" aria-controls="galleryPanel" aria-expanded="false" hidden>全部卡牌</button>
   </div>
 
-  <div class="scene">
+  <div class="scene" id="scene">
     <div class="pack" id="pack">
       <div class="shadow"></div>
       <div class="pback" id="pback"></div>
@@ -901,7 +911,7 @@
 
       <div class="pbody foil" id="pbody">
       </div>
-      <div class="packModeTag">限定卡包</div>
+      <div class="packModeTag pack-standard" id="packModeTag">空也一</div>
 
       <div class="pband" id="pband">
         <div class="strip" id="strip">
@@ -935,6 +945,12 @@
       <div class="crimpWrap" id="crimpWrap"></div>
       <div class="crimpWrap bot" id="crimpWrapBot"></div>
     </div>
+  </div>
+
+  <div class="packDock" id="packDock" role="tablist" aria-label="卡包切换">
+    <button class="packTab on" data-pack="standard" type="button" role="tab" aria-selected="true">空也一</button>
+    <button class="packTab" data-pack="limited" type="button" role="tab" aria-selected="false">悲伤_铭牌</button>
+    <button class="packTab" data-pack="all" type="button" role="tab" aria-selected="false">大包</button>
   </div>
 
   <div class="hand" id="hand"></div>
@@ -1240,6 +1256,9 @@
   const welfareBtn = document.getElementById('welfareBtn');
   const singleDrawBtn = document.getElementById('singleDrawBtn');
   const themePackBtn = document.getElementById('themePackBtn');
+  const packModeTag = document.getElementById('packModeTag');
+  const sceneEl = document.getElementById('scene');
+  const packDock = document.getElementById('packDock');
   const packModeNote = document.getElementById('packModeNote');
   const galleryBtn = document.getElementById('galleryBtn');
   const ticketCount = document.getElementById('ticketCount');
@@ -1426,7 +1445,7 @@
     { name:'街角下午茶', rarity:'epic', weight:10, limited:true },
     { name:'桥上追迹', rarity:'epic', weight:10, limited:true },
     { name:'圣堂祈愿', rarity:'epic', weight:10, limited:true },
-    { name:'天使凝望', rarity:'legendary', weight:5, limited:true, threeD:true },
+    { name:'天使凝望', rarity:'legendary', weight:1, limited:true },
     { name:'圣光天使', rarity:'epic', weight:10, limited:true },
     { name:'战场天使', rarity:'epic', weight:10, limited:true },
     { name:'雪中花影', rarity:'epic', weight:10, limited:true },
@@ -1436,7 +1455,7 @@
     { name:'站台扫雪', rarity:'epic', weight:10, limited:true },
     { name:'雪轨归人', rarity:'epic', weight:10, limited:true },
     { name:'雪国回眸', rarity:'epic', weight:10, limited:true },
-    { name:'放大镜下的真相', rarity:'legendary', weight:5, limited:true, threeD:true },
+    { name:'放大镜下的真相', rarity:'legendary', weight:1, limited:true },
     { name:'海风烤鱼', rarity:'epic', weight:10, limited:true },
     { name:'船上海钓', rarity:'epic', weight:10, limited:true },
     { name:'今日渔获', rarity:'epic', weight:10, limited:true },
@@ -1447,6 +1466,8 @@
     { name:'便利店黄昏', rarity:'epic', weight:10, limited:true },
     { name:'厨房烘焙', rarity:'epic', weight:10, limited:true },
     { name:'风雪狙击', rarity:'epic', weight:10, limited:true },
+    { name:'天使凝望 3D版', rarity:'legendary', weight:0.1, limited:true, threeD:true },
+    { name:'放大镜下的真相 3D版', rarity:'legendary', weight:0.1, limited:true, threeD:true },
   ];
   const CARD_IMAGES = CARD_META.map((_, i) => 'assets/cards/card_' + (i + 1) + '.jpg');
   const CARD_THUMBS = CARD_META.map((_, i) => 'assets/thumbs/card_' + (i + 1) + '.jpg');
@@ -1464,6 +1485,42 @@
       if (c.limited || c.rarity === 'common' || c.rarity === 'rare') out.push(i);
     }
     return out;
+  }
+  const PACK_ORDER = ['standard', 'limited', 'all'];
+  const PACK_INFO = {
+    standard: { name:'空也一' },
+    limited: { name:'悲伤_铭牌' },
+    all: { name:'大包' }
+  };
+  const PACK_NOTES = {
+    limited: '悲伤_铭牌：普通 45、稀有 9、限定史诗 33、平面限定传说 2、3D 限定传说 2；3D 卡权重 0.1%，史诗 / 传说 / 3D 保底与空也一共享，3D 保底会从当前卡包可出的 3D 卡中选择。',
+    all: '大包：包含当前全部卡牌并自动去重，按各卡权重抽取；史诗 / 传说 / 3D 保底与其他卡包共享。'
+  };
+  function normalizePack(pack){ return PACK_INFO[pack] ? pack : 'standard'; }
+  function allPoolIndices(){
+    const out = [], seenNames = {};
+    for (let i = 0; i < CARD_META.length; i++){
+      const name = CARD_META[i].name;
+      if (seenNames[name]) continue;
+      seenNames[name] = true;
+      out.push(i);
+    }
+    return out;
+  }
+  function packPoolIndices(pack){
+    if (pack === 'limited') return limitedPoolIndices();
+    if (pack === 'all') return allPoolIndices();
+    return standardPoolIndices();
+  }
+  function getPackConfig(pack){
+    pack = normalizePack(pack);
+    if (pack === 'limited'){
+      return { indices: limitedPoolIndices(), total: LIMITED_TOTAL_WEIGHT, marginal: LIMITED_MARGINAL };
+    }
+    if (pack === 'all'){
+      return { indices: allPoolIndices(), total: ALL_TOTAL_WEIGHT, marginal: ALL_MARGINAL };
+    }
+    return { indices: standardPoolIndices(), total: TOTAL_WEIGHT, marginal: CARD_MARGINAL };
   }
   const REMOTE_PACK_KEY = 'feather_remote_pack_v1';
   const PACK_URL_KEY = 'feather_card_pack_url_v1';
@@ -1487,8 +1544,8 @@
   /* 3D 资源按卡牌索引惰性加载，避免启动时解析和占用内存 */
   const THREE_D_ASSET_URLS = {
     61: 'assets/3d/card58_data.js',
-    79: 'assets/3d/card80_data.js',
-    89: 'assets/3d/card90_data.js'
+    100: 'assets/3d/card80_data.js',
+    101: 'assets/3d/card90_data.js'
   };
   const THREE_D_CACHE = {};
   const THREE_D_EMBED = {};
@@ -1545,9 +1602,13 @@
   const THREE_D_PITY_KEY = 'feather_3d_pity_v1';
   let TOTAL_WEIGHT = 0;
   let LIMITED_TOTAL_WEIGHT = 0;
+  let ALL_TOTAL_WEIGHT = 0;
   let CARD_MARGINAL = [];
   let LIMITED_MARGINAL = [];
+  let ALL_MARGINAL = [];
   let activePack = 'standard';
+  let packSwitching = false;
+  let packSwitchTimer = 0;
   function loadPity(){
     try { const v = parseInt(localStorage.getItem(PITY_KEY), 10); if (Number.isFinite(v)) return Math.max(0, Math.min(PITY_LIMIT - 1, v)); } catch(e){}
     return 0;
@@ -1621,6 +1682,9 @@
     const lim = limitedPoolIndices();
     LIMITED_TOTAL_WEIGHT = lim.reduce((sum, i) => sum + CARD_META[i].weight, 0);
     LIMITED_MARGINAL = computeCardMarginal(lim, LIMITED_TOTAL_WEIGHT);
+    const all = allPoolIndices();
+    ALL_TOTAL_WEIGHT = all.reduce((sum, i) => sum + CARD_META[i].weight, 0);
+    ALL_MARGINAL = computeCardMarginal(all, ALL_TOTAL_WEIGHT);
   }
   refreshPackMath();
 
@@ -2004,30 +2068,39 @@
   }
 
   function buildProb(){
-    const pack = activePack;
-    const idxs = pack === 'limited' ? limitedPoolIndices() : standardPoolIndices();
-    const total = pack === 'limited' ? LIMITED_TOTAL_WEIGHT : TOTAL_WEIGHT;
-    const marg = pack === 'limited' ? LIMITED_MARGINAL : CARD_MARGINAL;
+    const pack = normalizePack(activePack);
+    const cfg = getPackConfig(pack);
+    const idxs = cfg.indices;
+    const total = cfg.total;
+    const marg = cfg.marginal;
     const weights = idxs.map(i => CARD_META[i].weight);
     const fives = idxs.map(i => (marg[i] || 0) * 100);
     probSingle.textContent = pct(Math.min(...weights)) + '–' + pct(Math.max(...weights));
     probFive.textContent = pct(Math.min(...fives)) + '–' + pct(Math.max(...fives));
-    const cnt = { common:0, rare:0, epic:0, legendary:0 };
-    idxs.forEach(i => { cnt[CARD_META[i].rarity]++; });
-    const parts = ['common','rare','epic','legendary'].filter(t => cnt[t]).map(t => RARITY_LABEL[t] + ' ' + cnt[t]);
+    const cnt = { common:0, rare:0, epic:0, legendary:0, threeD:0 };
+    idxs.forEach(i => { if (CARD_META[i].threeD) cnt.threeD++; else cnt[CARD_META[i].rarity]++; });
+    const parts = [['common','普通'],['rare','稀有'],['epic','史诗'],['legendary','传说'],['threeD','3D版']]
+      .filter(x => cnt[x[0]]).map(x => x[1] + ' ' + cnt[x[0]]);
     const weightGroups = [];
     ['common','rare','epic','legendary'].forEach(t => {
       const ws = [];
       idxs.forEach(i => {
         const c = CARD_META[i];
-        if (c.rarity === t && !ws.some(w => Math.abs(w - c.weight) < 1e-9)) ws.push(c.weight);
+        if (!c.threeD && c.rarity === t && !ws.some(w => Math.abs(w - c.weight) < 1e-9)) ws.push(c.weight);
       });
       if (ws.length) weightGroups.push(RARITY_LABEL[t] + ' ' + ws.map(pct).join(' / '));
     });
-    probSub.innerHTML = (pack === 'limited' ? '限定卡包 · ' : '') + idxs.length + ' 张 · ' + parts.join(' / ') + '<br>单张权重：' + weightGroups.join(' · ') + ' · 普通可重复';
+    const ws3 = [];
+    idxs.forEach(i => { const c = CARD_META[i]; if (c.threeD && !ws3.some(w => Math.abs(w - c.weight) < 1e-9)) ws3.push(c.weight); });
+    if (ws3.length) weightGroups.push('3D版 ' + ws3.map(pct).join(' / '));
+    probSub.innerHTML = PACK_INFO[pack].name + ' · ' + idxs.length + ' 张 · ' + parts.join(' / ') + '<br>单张权重：' + weightGroups.join(' · ') + ' · 普通可重复';
     probGrid.innerHTML = '';
     updatePityUI();
-    if (packModeNote) packModeNote.hidden = pack !== 'limited';
+    if (packModeNote){
+      const note = PACK_NOTES[pack] || '';
+      packModeNote.hidden = !note;
+      if (note) packModeNote.textContent = note;
+    }
     if (!probPanel || !probPanel.classList.contains('on')) return;
     const rank = RARITY_RANK;
     idxs.map(i => ({ meta: CARD_META[i], i }))
@@ -2143,6 +2216,7 @@
     refreshPackMath();
     remotePackInfo = { source: source || 'local', count: extra };
     refreshPackUI();
+    updatePackCover();
     buildProb();
     buildGallery();
     updateBagUI();
@@ -2306,7 +2380,7 @@
   let revealTimer = 0;
   let pendingBag = [];
   function pickCards(count){
-    const pool = (activePack === 'limited' ? limitedPoolIndices() : standardPoolIndices()).map(i => ({ meta: CARD_META[i], idx: i }));
+    const pool = getPackConfig(activePack).indices.map(i => ({ meta: CARD_META[i], idx: i }));
     const picked = [];
     let cPity = pityCount;
     let cLegendPity = legendPityCount;
@@ -2330,7 +2404,7 @@
       }
       if (at < 0 && cLegendPity >= LEGEND_PITY_LIMIT - 1){
         const legends = [];
-        pool.forEach((c, i) => { if (c.meta.rarity === 'legendary') legends.push(i); });
+        pool.forEach((c, i) => { if (c.meta.rarity === 'legendary' && !c.meta.threeD) legends.push(i); });
         if (legends.length){
           const tw = legends.reduce((sum, i) => sum + pool[i].meta.weight, 0);
           let lr = Math.random() * tw;
@@ -2643,7 +2717,7 @@
       tipEl.style.transform = 'scale(' + (1 + .18 * Math.sin(nowS * 13)).toFixed(2) + ')';
     } else tipEl.style.opacity = 0;
 
-    const packPrefix = activePack === 'limited' ? '限定卡包 · ' : '';
+    const packPrefix = PACK_INFO[normalizePack(activePack)].name + ' · ';
     const hintHtml = opened ? packPrefix + '抽到 <b>5</b> 张卡牌'
       : (!DESIGNER_EDITION && !canDrawPack()) ? '抽数不足 · 点击左上角 <b>抽数</b> 领取'
       : p > 0 ? (p > .965 ? '松手就撕开了' : '继续往右撕')
@@ -2836,7 +2910,7 @@
     for (let i = 0; i < burstCount; i++){
       setTimeout(() => spark(4 + Math.random() * 240, BAND - 8 + Math.random() * 26), i * burstGap);
     }
-    hintEl.innerHTML = (activePack === 'limited' ? '限定卡包 · ' : '') + '抽到 <b>5</b> 张卡牌';
+    hintEl.innerHTML = PACK_INFO[normalizePack(activePack)].name + ' · 抽到 <b>5</b> 张卡牌';
     resetEl.textContent = canDrawPack() ? '再来一次' : '抽数不足 · 领取抽数';
     resetEl.classList.add('on');
     clearTimeout(revealTimer);
@@ -2877,25 +2951,65 @@
     render();
   }
 
+  function prefersReducedMotion(){
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(_){ return false; }
+  }
+  let currentPackCoverSrc = 'assets/face.jpg';
+  function updatePackCover(){
+    const pack = normalizePack(activePack);
+    let src = 'assets/face.jpg';
+    if (pack !== 'all'){
+      const pool = packPoolIndices(pack);
+      for (let i = 0; i < pool.length; i++){
+        const idx = pool[i];
+        if (CARD_META[idx] && CARD_META[idx].rarity === 'legendary'){
+          src = CARD_IMAGES[idx] || src;
+          break;
+        }
+      }
+    }
+    currentPackCoverSrc = src;
+    if (!bodyEl) return;
+    try{ bodyEl.style.setProperty('--pack-face', 'url("' + String(src).replace(/"/g, '%22') + '")'); }catch(_){}
+  }
   function updatePackModeUI(){
-    const limited = activePack === 'limited';
-    document.documentElement.classList.toggle('limitedPack', limited);
+    const pack = normalizePack(activePack);
+    document.documentElement.classList.toggle('limitedPack', pack === 'limited');
+    document.documentElement.classList.toggle('allPack', pack === 'all');
+    document.documentElement.classList.toggle('standardPack', pack === 'standard');
     if (themePackBtn){
-      themePackBtn.textContent = limited ? '✦ 普通卡包' : '✦ 限定卡包';
-      themePackBtn.classList.toggle('on', limited);
-      themePackBtn.setAttribute('aria-pressed', limited ? 'true' : 'false');
-      themePackBtn.title = limited ? '当前：限定卡包，点击切回普通卡包' : '当前：普通卡包，点击切换到限定卡包';
+      const idx = PACK_ORDER.indexOf(pack);
+      const nextPack = PACK_ORDER[(idx + 1) % PACK_ORDER.length];
+      themePackBtn.textContent = '✦ ' + PACK_INFO[nextPack].name;
+      themePackBtn.classList.toggle('on', pack !== 'standard');
+      themePackBtn.setAttribute('aria-pressed', pack !== 'standard' ? 'true' : 'false');
+      themePackBtn.title = '当前：' + PACK_INFO[pack].name + '，点击切换到 ' + PACK_INFO[nextPack].name;
+    }
+    if (packModeTag){
+      packModeTag.textContent = PACK_INFO[pack].name;
+      packModeTag.className = 'packModeTag pack-' + pack;
+    }
+    if (packDock){
+      const tabs = packDock.querySelectorAll('.packTab');
+      for (let i = 0; i < tabs.length; i++){
+        const on = tabs[i].getAttribute('data-pack') === pack;
+        tabs[i].classList.toggle('on', on);
+        tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
     }
     lastHintHtml = '';
+    updatePackCover();
   }
-  function setActivePack(pack){
-    pack = pack === 'limited' ? 'limited' : 'standard';
-    if (pack === activePack) return;
-    if (opened){
-      pityCount = pendingPity; savePity();
-      legendPityCount = pendingLegendPity; saveLegendPity();
-      threeDPityCount = pendingThreeDPity; saveThreeDPity();
-    }
+  function playPackEnter(dir){
+    if (!sceneEl || typeof sceneEl.animate !== 'function' || prefersReducedMotion()) return;
+    try{
+      sceneEl.animate([
+        { opacity:0, transform:'translate3d(' + (dir > 0 ? 30 : -30) + 'px,10px,0) scale(.955)' },
+        { opacity:1, transform:'translate3d(0,0,0) scale(1)' }
+      ], { duration:260, easing:'cubic-bezier(.2,.8,.25,1)' });
+    }catch(_){}
+  }
+  function swapPackState(pack){
     activePack = pack;
     opened = false; p = 0; dragging = false;
     if (typeof closeCardModal === 'function' && cardModal) closeCardModal();
@@ -2917,6 +3031,108 @@
     updatePityUI();
     if (probPanel && probPanel.classList.contains('on')) buildProb();
     if (bagPanel && bagPanel.classList.contains('on')) updateBagUI();
+  }
+  function setActivePack(pack, opts){
+    pack = normalizePack(pack);
+    if (pack === activePack || packSwitching) return false;
+    if (opened){
+      pityCount = pendingPity; savePity();
+      legendPityCount = pendingLegendPity; saveLegendPity();
+      threeDPityCount = pendingThreeDPity; saveThreeDPity();
+    }
+    const animate = !opts || opts.animate !== false;
+    const cur = PACK_ORDER.indexOf(activePack), nxt = PACK_ORDER.indexOf(pack);
+    const dir = (opts && opts.dir) || (nxt >= cur ? 1 : -1);
+    if (!animate || !sceneEl || typeof sceneEl.animate !== 'function' || prefersReducedMotion()){
+      swapPackState(pack);
+      if (animate) playPackEnter(dir);
+      return true;
+    }
+    packSwitching = true;
+    let done = false;
+    let out = null;
+    const finishSwap = function(){
+      if (done) return;
+      done = true;
+      clearTimeout(packSwitchTimer);
+      try { if (out) out.cancel(); }catch(_){}
+      swapPackState(pack);
+      playPackEnter(dir);
+      packSwitching = false;
+    };
+    try{
+      out = sceneEl.animate([
+        { opacity:1, transform:'translate3d(0,0,0) scale(1)' },
+        { opacity:0, transform:'translate3d(' + (dir > 0 ? -26 : 26) + 'px,8px,0) scale(.955)' }
+      ], { duration:150, easing:'cubic-bezier(.4,0,.8,.2)', fill:'forwards' });
+      out.onfinish = finishSwap;
+    }catch(_){
+      finishSwap();
+      return true;
+    }
+    packSwitchTimer = setTimeout(finishSwap, 280);
+    return true;
+  }
+  let packSwipe = null;
+  function canStartPackSwipe(target){
+    if (!target || packSwitching) return false;
+    if (target.closest){
+      if (target.closest('#pack, #hand, .handCard, .packDock, button, a, input, textarea, select, .probPanel, .galleryPanel, .welfarePanel, .cardModal, .stage3d, .playerBar, .hint, #tip')) return false;
+    }
+    return true;
+  }
+  function packSwipeStart(x, y, id, type, button){
+    if (type === 'mouse' && typeof button === 'number' && button !== 0) return;
+    packSwipe = { id: id, x: x, y: y, axis: '', at: Date.now() };
+  }
+  function packSwipeMove(x, y, id){
+    if (!packSwipe || packSwipe.id !== id) return;
+    const dx = x - packSwipe.x, dy = y - packSwipe.y;
+    if (!packSwipe.axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)){
+      packSwipe.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+    }
+  }
+  function packSwipeEnd(x, y, id){
+    if (!packSwipe || packSwipe.id !== id) return;
+    const dx = x - packSwipe.x, dy = y - packSwipe.y;
+    const sw = packSwipe; packSwipe = null;
+    if (sw.axis !== 'x' || Math.abs(dx) < 54 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const dir = dx < 0 ? 1 : -1;
+    const at = PACK_ORDER.indexOf(activePack);
+    setActivePack(PACK_ORDER[(at + dir + PACK_ORDER.length) % PACK_ORDER.length], { animate:true, dir:dir });
+  }
+  if (window.PointerEvent){
+    stageEl.addEventListener('pointerdown', function(e){
+      if (!canStartPackSwipe(e.target)) return;
+      packSwipeStart(e.clientX, e.clientY, e.pointerId, e.pointerType || 'mouse', e.button);
+    });
+    stageEl.addEventListener('pointermove', function(e){ packSwipeMove(e.clientX, e.clientY, e.pointerId); });
+    stageEl.addEventListener('pointerup', function(e){ packSwipeEnd(e.clientX, e.clientY, e.pointerId); });
+    stageEl.addEventListener('pointercancel', function(e){ if (packSwipe && packSwipe.id === e.pointerId) packSwipe = null; });
+  } else {
+    const touchPoint = e => (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || null;
+    stageEl.addEventListener('touchstart', function(e){
+      const t = touchPoint(e);
+      if (!t || !canStartPackSwipe(e.target)) return;
+      packSwipeStart(t.clientX, t.clientY, t.identifier, 'touch', 0);
+    }, { passive:true });
+    stageEl.addEventListener('touchmove', function(e){
+      const t = touchPoint(e);
+      if (!t) return;
+      packSwipeMove(t.clientX, t.clientY, t.identifier);
+    }, { passive:true });
+    stageEl.addEventListener('touchend', function(e){
+      const t = touchPoint(e);
+      if (!t) return;
+      packSwipeEnd(t.clientX, t.clientY, t.identifier);
+    }, { passive:true });
+    stageEl.addEventListener('touchcancel', function(){ packSwipe = null; }, { passive:true });
+    stageEl.addEventListener('mousedown', function(e){
+      if (!canStartPackSwipe(e.target)) return;
+      packSwipeStart(e.clientX, e.clientY, 'mouse', 'mouse', e.button);
+    });
+    stageEl.addEventListener('mousemove', function(e){ packSwipeMove(e.clientX, e.clientY, 'mouse'); });
+    stageEl.addEventListener('mouseup', function(e){ packSwipeEnd(e.clientX, e.clientY, 'mouse'); });
   }
 
   stageEl.addEventListener('pointermove', e => {
@@ -2976,7 +3192,35 @@
   });
   bagClose.addEventListener('click', e => { e.stopPropagation(); setBag(false); });
   if (singleDrawBtn) singleDrawBtn.addEventListener('click', e => { e.stopPropagation(); singleDraw(); });
-  if (themePackBtn) themePackBtn.addEventListener('click', e => { e.stopPropagation(); setActivePack(activePack === 'limited' ? 'standard' : 'limited'); });
+  if (themePackBtn) themePackBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const idx = PACK_ORDER.indexOf(normalizePack(activePack));
+    setActivePack(PACK_ORDER[(idx + 1) % PACK_ORDER.length], { animate:true, dir:1 });
+  });
+  if (packDock) packDock.addEventListener('click', e => {
+    e.stopPropagation();
+    const btn = e.target && e.target.closest ? e.target.closest('.packTab') : null;
+    if (!btn) return;
+    const pack = normalizePack(btn.getAttribute('data-pack'));
+    if (pack === activePack) return;
+    const cur = PACK_ORDER.indexOf(activePack), nxt = PACK_ORDER.indexOf(pack);
+    setActivePack(pack, { animate:true, dir:nxt >= cur ? 1 : -1 });
+  });
+
+  /* 卡包切换栏在面板、卡牌弹窗与 3D 舞台打开时收起，避免遮挡和误触 */
+  (function(){
+    const overlayEls = ['probPanel','welfarePanel','galleryPanel','bagPanel','cardModal','stage3d'].map(function(id){ return document.getElementById(id); }).filter(Boolean);
+    function syncPackDockState(){
+      if (!packDock) return;
+      const busy = overlayEls.some(function(el){ return el.classList.contains('on'); });
+      packDock.classList.toggle('hide', busy);
+    }
+    if (window.MutationObserver){
+      const mo = new MutationObserver(syncPackDockState);
+      overlayEls.forEach(function(el){ mo.observe(el, { attributes:true, attributeFilter:['class'] }); });
+    }
+    syncPackDockState();
+  })();
   if (bagExchangeBtn) bagExchangeBtn.addEventListener('click', e => { e.stopPropagation(); exchangeCommonCards(); });
   galleryBtn.addEventListener('click', e => {
     e.stopPropagation();
@@ -3032,9 +3276,10 @@
   function openCardModal(idx, opts){
     const meta = CARD_META[idx];
     if (!meta) return;
-    const modalPack = (opts && opts.pack) || (meta.limited ? 'limited' : 'standard');
-    const modalTotal = modalPack === 'limited' ? LIMITED_TOTAL_WEIGHT : TOTAL_WEIGHT;
-    const modalMarg = modalPack === 'limited' ? LIMITED_MARGINAL : CARD_MARGINAL;
+    const modalPack = normalizePack((opts && opts.pack) || (meta.limited ? 'limited' : 'standard'));
+    const modalCfg = getPackConfig(modalPack);
+    const modalTotal = modalCfg.total;
+    const modalMarg = modalCfg.marginal;
     modalIdx = idx;
     const is3d = !!meta.threeD;
     const previewOnly = !!(opts && opts.previewOnly) && !DESIGNER_EDITION;
@@ -3056,7 +3301,7 @@
     cardModalImg.src = CARD_IMAGES[idx];
     cardModalImg.alt = meta.name;
     cardModalName.textContent = meta.name;
-    cardModalInfo.textContent = RARITY_LABEL[meta.rarity] + (meta.limited ? ' · 限定卡包' : '') + ' · 权重 ' + pct(meta.weight)
+    cardModalInfo.textContent = RARITY_LABEL[meta.rarity] + (meta.threeD ? ' · 3D版' : '') + (modalPack === 'limited' ? ' · ' + PACK_INFO.limited.name : (modalPack === 'all' ? ' · ' + PACK_INFO.all.name : '')) + ' · 权重 ' + pct(meta.weight)
       + ' · 单抽 ' + pct(modalTotal ? meta.weight / modalTotal * 100 : 0) + ' · 五连 ' + pct((modalMarg[idx] || 0) * 100);
     cardModal.classList.add('on');
     document.documentElement.classList.add('modalOpen');
@@ -3135,12 +3380,12 @@
   });
   handEl.addEventListener('click', e => {
     const el = e.target.closest('.handCard');
-    if (el && stageEl.classList.contains('revealed')) openCardModal(Number(el.dataset.idx));
+    if (el && stageEl.classList.contains('revealed')) openCardModal(Number(el.dataset.idx), { pack: activePack });
   });
   handEl.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const el = e.target.closest('.handCard');
-    if (el && stageEl.classList.contains('revealed')){ e.preventDefault(); openCardModal(Number(el.dataset.idx)); }
+    if (el && stageEl.classList.contains('revealed')){ e.preventDefault(); openCardModal(Number(el.dataset.idx), { pack: activePack }); }
   });
 
 
@@ -3193,7 +3438,7 @@
         'void main(){' +
         '  vec2 uv = (vUv - 0.5) / 1.06 + 0.5;' +
         '  float d = texture2D(uDepth, uv).r;' +
-        '  vec2 p = uv - uTilt * vec2(0.020, 0.011) * (d - 0.56);' +
+        '  vec2 p = uv - uTilt * vec2(0.032, 0.018) * (d - 0.56);' +
         '  vec3 col = texture2D(uImg, clamp(p, 0.0, 1.0)).rgb;' +
         '  col = (col - 0.5) * 1.045 + 0.5;' +
         '  col += vec3(0.018, 0.008, 0.0) * (1.0 - uv.y);' +
@@ -3289,8 +3534,8 @@
       gl3d.uniform1f(glTimeLoc, performance.now() * 0.001);
       gl3d.drawArrays(gl3d.TRIANGLE_STRIP, 0, 4);
     }
-    stage3dCard.style.transform = 'perspective(1450px) rotateY(' + (tiltX * 4.0).toFixed(2)
-      + 'deg) rotateX(' + (-tiltY * 3.0).toFixed(2) + 'deg)';
+    stage3dCard.style.transform = 'perspective(1220px) rotateY(' + (tiltX * 6.2).toFixed(2)
+      + 'deg) rotateX(' + (-tiltY * 4.6).toFixed(2) + 'deg)';
     stage3dSheen.style.setProperty('--gx', (50 - tiltX * 30).toFixed(1) + '%');
     stage3dSheen.style.setProperty('--gy', (38 - tiltY * 26).toFixed(1) + '%');
   }
@@ -3414,8 +3659,8 @@
       gl.uniform1f(uTime, performance.now() * 0.001);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    stage.style.transform = 'perspective(1450px) rotateY(' + (tiltX * 4.0).toFixed(2)
-      + 'deg) rotateX(' + (-tiltY * 3.0).toFixed(2) + 'deg)';
+    stage.style.transform = 'perspective(1220px) rotateY(' + (tiltX * 6.2).toFixed(2)
+      + 'deg) rotateX(' + (-tiltY * 4.6).toFixed(2) + 'deg)';
     sheen.style.backgroundPosition = (50 - tiltX * 22).toFixed(1) + '% ' + (40 - tiltY * 18).toFixed(1) + '%';
     sheen.style.opacity = gloss ? 0.62 : 0.36;
   }
@@ -3430,7 +3675,7 @@
       'void main(){' +
       '  vec2 uv = (vUv - 0.5) / 1.06 + 0.5;' +
       '  float d = texture2D(uDepth, uv).r;' +
-      '  vec2 p = uv - uTilt * vec2(0.020, 0.011) * (d - 0.56);' +
+      '  vec2 p = uv - uTilt * vec2(0.032, 0.018) * (d - 0.56);' +
       '  vec3 col = texture2D(uImg, clamp(p, 0.0, 1.0)).rgb;' +
       '  col = (col - 0.5) * 1.045 + 0.5;' +
       '  col += vec3(0.018, 0.008, 0.0) * (1.0 - uv.y);' +
@@ -3580,8 +3825,8 @@
     var dx, dy;
     if (idle){
       var t = now * 0.00042;
-      dx = Math.sin(t) * 0.28;
-      dy = Math.cos(t * 0.78) * 0.12;
+      dx = Math.sin(t) * 0.62;
+      dy = Math.cos(t * 0.78) * 0.28;
     } else { dx = targetX; dy = targetY; }
     tiltX += (dx - tiltX) * 0.075;
     tiltY += (dy - tiltY) * 0.075;
@@ -3624,8 +3869,8 @@
     let dx, dy;
     if (idle){
       const t = now * 0.00042;
-      dx = Math.sin(t) * 0.46;
-      dy = Math.cos(t * 0.78) * 0.20;
+      dx = Math.sin(t) * 0.78;
+      dy = Math.cos(t * 0.78) * 0.34;
     } else { dx = targetTiltX; dy = targetTiltY; }
     tiltX += (dx - tiltX) * 0.075;
     tiltY += (dy - tiltY) * 0.075;
@@ -3823,6 +4068,7 @@
     syncPack: syncRemotePack, applyRemotePack, refreshPackUI,
     setPackUrl: applyPackUrl, getRemotePack: () => ({ url: CARD_PACK_URL, total: CARD_META.length, base: BASE_CARD_COUNT, source: remotePackInfo.source, names: CARD_META.map(c => c.name) }),
     getPack: () => activePack, setPack: setActivePack,
+    getPackCover: () => ({ pack: normalizePack(activePack), src: currentPackCoverSrc }),
     getPity: () => pityCount, getPendingPity: () => pendingPity,
     setPity(v){ pityCount = Math.max(0, Math.min(PITY_LIMIT - 1, Math.floor(+v || 0))); pendingPity = pityCount; savePity(); updatePityUI(); },
     getLegendPity: () => legendPityCount, getPendingLegendPity: () => pendingLegendPity,
