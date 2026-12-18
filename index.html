@@ -911,7 +911,7 @@
 
       <div class="pbody foil" id="pbody">
       </div>
-      <div class="packModeTag pack-standard" id="packModeTag">空也一</div>
+      <div class="packModeTag pack-standard" id="packModeTag">普通包</div>
 
       <div class="pband" id="pband">
         <div class="strip" id="strip">
@@ -948,7 +948,7 @@
   </div>
 
   <div class="packDock" id="packDock" role="tablist" aria-label="卡包切换">
-    <button class="packTab on" data-pack="standard" type="button" role="tab" aria-selected="true">空也一</button>
+    <button class="packTab on" data-pack="standard" type="button" role="tab" aria-selected="true">普通包</button>
     <button class="packTab" data-pack="limited" type="button" role="tab" aria-selected="false">悲伤_铭牌</button>
     <button class="packTab" data-pack="all" type="button" role="tab" aria-selected="false">大包</button>
   </div>
@@ -1468,6 +1468,19 @@
     { name:'风雪狙击', rarity:'epic', weight:10, limited:true },
     { name:'天使凝望 3D版', rarity:'legendary', weight:0.1, limited:true, threeD:true },
     { name:'放大镜下的真相 3D版', rarity:'legendary', weight:0.1, limited:true, threeD:true },
+    { name:'放学邀约', rarity:'epic', weight:10 },
+    { name:'球场悸动', rarity:'epic', weight:10 },
+    { name:'日野目', rarity:'epic', weight:10 },
+    { name:'圣诞速递', rarity:'epic', weight:10 },
+    { name:'晴空回眸', rarity:'epic', weight:10 },
+    { name:'檐下秋光', rarity:'epic', weight:10 },
+    { name:'盛夏街角', rarity:'epic', weight:10 },
+    { name:'月下跪祈', rarity:'epic', weight:10 },
+    { name:'提灯夜行', rarity:'epic', weight:10 },
+    { name:'倚栏远眺', rarity:'epic', weight:10 },
+    { name:'踏花回眸', rarity:'epic', weight:10 },
+    { name:'辉光天使', rarity:'legendary', weight:1 },
+    { name:'辉光天使 3D版', rarity:'legendary', weight:0.1, threeD:true },
   ];
   const CARD_IMAGES = CARD_META.map((_, i) => 'assets/cards/card_' + (i + 1) + '.jpg');
   const CARD_THUMBS = CARD_META.map((_, i) => 'assets/thumbs/card_' + (i + 1) + '.jpg');
@@ -1488,12 +1501,12 @@
   }
   const PACK_ORDER = ['standard', 'limited', 'all'];
   const PACK_INFO = {
-    standard: { name:'空也一' },
+    standard: { name:'普通包' },
     limited: { name:'悲伤_铭牌' },
     all: { name:'大包' }
   };
   const PACK_NOTES = {
-    limited: '悲伤_铭牌：普通 45、稀有 9、限定史诗 33、平面限定传说 2、3D 限定传说 2；3D 卡权重 0.1%，史诗 / 传说 / 3D 保底与空也一共享，3D 保底会从当前卡包可出的 3D 卡中选择。',
+    limited: '悲伤_铭牌：普通 45、稀有 9、限定史诗 33、平面限定传说 2、3D 限定传说 2；3D 卡权重 0.1%，史诗 / 传说 / 3D 保底与普通包共享，3D 保底会从当前卡包可出的 3D 卡中选择。',
     all: '大包：包含当前全部卡牌并自动去重，按各卡权重抽取；史诗 / 传说 / 3D 保底与其他卡包共享。'
   };
   function normalizePack(pack){ return PACK_INFO[pack] ? pack : 'standard'; }
@@ -1545,7 +1558,8 @@
   const THREE_D_ASSET_URLS = {
     61: 'assets/3d/card58_data.js',
     100: 'assets/3d/card80_data.js',
-    101: 'assets/3d/card90_data.js'
+    101: 'assets/3d/card90_data.js',
+    114: 'assets/3d/card114_data.js'
   };
   const THREE_D_CACHE = {};
   const THREE_D_EMBED = {};
