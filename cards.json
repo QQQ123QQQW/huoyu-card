@@ -1,4 +1,33 @@
 {
   "version": 1,
-  "cards": []
+  "cards": [
+    {
+      "name": "女帝临朝",
+      "rarity": "legendary",
+      "weight": 0.1,
+      "image": "assets/cards/empress_throne.gif",
+      "original": "assets/cards/empress_throne.gif"
+    },
+    {
+      "name": "圣堂烛光",
+      "rarity": "epic",
+      "weight": 10,
+      "image": "assets/cards/chapel_candles.jpg",
+      "original": "assets/cards/chapel_candles.jpg"
+    },
+    {
+      "name": "神社微醺",
+      "rarity": "epic",
+      "weight": 10,
+      "image": "assets/cards/shrine_sake.jpg",
+      "original": "assets/cards/shrine_sake.jpg"
+    },
+    {
+      "name": "月下阶前",
+      "rarity": "epic",
+      "weight": 10,
+      "image": "assets/cards/moonlit_steps.jpg",
+      "original": "assets/cards/moonlit_steps.jpg"
+    }
+  ]
 }
