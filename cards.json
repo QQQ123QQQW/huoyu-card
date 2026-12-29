@@ -28,6 +28,20 @@
       "weight": 10,
       "image": "assets/cards/moonlit_steps.jpg",
       "original": "assets/cards/moonlit_steps.jpg"
+    },
+    {
+      "name": "月下圣树",
+      "rarity": "epic",
+      "weight": 10,
+      "image": "assets/cards/moonlit_worldtree.jpg",
+      "original": "assets/cards/moonlit_worldtree.jpg"
+    },
+    {
+      "name": "圣树之种",
+      "rarity": "epic",
+      "weight": 10,
+      "image": "assets/cards/worldtree_seed.jpg",
+      "original": "assets/cards/worldtree_seed.jpg"
     }
   ]
 }

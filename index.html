@@ -1481,6 +1481,8 @@
     { name:'踏花回眸', rarity:'epic', weight:10 },
     { name:'辉光天使', rarity:'legendary', weight:1 },
     { name:'辉光天使 3D版', rarity:'legendary', weight:0.1, threeD:true },
+    { name:'凤凰法老', rarity:'legendary', weight:1 },
+    { name:'凤凰法老 3D版', rarity:'legendary', weight:0.1, threeD:true },
   ];
   const CARD_IMAGES = CARD_META.map((_, i) => 'assets/cards/card_' + (i + 1) + '.jpg');
   const CARD_THUMBS = CARD_META.map((_, i) => 'assets/thumbs/card_' + (i + 1) + '.jpg');
@@ -1559,7 +1561,8 @@
     61: 'assets/3d/card58_data.js',
     100: 'assets/3d/card80_data.js',
     101: 'assets/3d/card90_data.js',
-    114: 'assets/3d/card114_data.js'
+    114: 'assets/3d/card114_data.js',
+    116: 'assets/3d/card116_data.js'
   };
   const THREE_D_CACHE = {};
   const THREE_D_EMBED = {};
@@ -1743,9 +1746,9 @@
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  let playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:3 };
+  let playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:4 };
   function loadPlayerState(){
-    playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:3 };
+    playerState = { date:'', tickets:0, voteOpened:false, voteClaimed:false, bag:{}, glossUnlocked:false, v:4 };
     try {
       const raw = localStorage.getItem(PLAYER_STATE_KEY);
       if (raw){
@@ -1754,9 +1757,10 @@
           playerState.date = typeof s.date === 'string' ? s.date : '';
           playerState.tickets = Math.max(0, Math.floor(Number(s.tickets) || 0));
           const oldVote = !s.v || Number(s.v) < 3;
+          const oldPool = !s.v || Number(s.v) < 4;
           playerState.voteOpened = oldVote ? false : !!s.voteOpened;
           playerState.voteClaimed = oldVote ? false : !!s.voteClaimed;
-          playerState.v = 3;
+          playerState.v = 4;
           if (s.bag && typeof s.bag === 'object' && !Array.isArray(s.bag)){
             Object.keys(s.bag).forEach(k => {
               const idx = Number(k);
@@ -1771,8 +1775,18 @@
             playerState.bag[THREE_D_IDX] = (playerState.bag[THREE_D_IDX] || 0) + playerState.bag[57];
             delete playerState.bag[57];
           }
+          /* v4 adds two base legendary cards before the online cards; keep old remote bag slots valid. */
+          if (oldPool){
+            const shifted = {};
+            Object.keys(playerState.bag).forEach(k => {
+              const idx = Number(k);
+              const to = idx >= 115 ? idx + 2 : idx;
+              shifted[to] = (shifted[to] || 0) + playerState.bag[k];
+            });
+            playerState.bag = shifted;
+          }
           playerState.glossUnlocked = !!s.glossUnlocked || Object.keys(playerState.bag).some(k => { const m = CARD_META[Number(k)]; return !!(m && m.threeD && playerState.bag[k] > 0); });
-          if (legacy || oldVote) savePlayerState();
+          if (legacy || oldVote || oldPool) savePlayerState();
         }
       }
     } catch(e){}
